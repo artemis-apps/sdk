@@ -1,0 +1,290 @@
+import { useSharedMessages } from '@ismou-workspace/translations/react';
+import { CaretRightIcon, IconContext, type IconProps } from '@phosphor-icons/react';
+import { Slot as SlotPrimitive } from 'radix-ui';
+import type * as React from 'react';
+import { useId } from 'react';
+import { DROP_TARGET_CLASS_NAME, type DropState } from '../components/drag-and-drop.tsx';
+import { SectionLabel } from '../components/section-label.tsx';
+import { cn } from '../lib/cn.ts';
+
+// Full context values: a provider replaces Phosphor's defaults rather than merging with them.
+const REGULAR_ICONS: IconProps = {
+  color: 'currentColor',
+  size: '1em',
+  weight: 'regular',
+  mirrored: false,
+};
+const FILLED_ICONS: IconProps = { ...REGULAR_ICONS, weight: 'fill' };
+
+export interface SidebarNavProps extends React.ComponentProps<'nav'> {
+  /** Accessible name of the navigation landmark. Defaults to "Main". */
+  label?: string;
+}
+
+/** The app's navigation, placed in `AppFrame`'s `navigation` slot. Holds sections or items. */
+export function SidebarNav({ label, className, children, ...props }: SidebarNavProps) {
+  const t = useSharedMessages();
+  return (
+    <nav
+      data-slot="sidebar-nav"
+      aria-label={label ?? t.ui.sidebarNav.label}
+      className={cn('flex flex-col gap-5', className)}
+      {...props}
+    >
+      {children}
+    </nav>
+  );
+}
+
+export interface SidebarNavSectionProps extends Omit<React.ComponentProps<'div'>, 'title'> {
+  /** Small uppercase heading above the items. Omit for an unlabelled group. */
+  label?: React.ReactNode;
+  /** A small control at the end of the heading, e.g. an icon button adding an item. */
+  action?: React.ReactNode;
+}
+
+/** A group of `SidebarNavItem`s, optionally headed by a section label. */
+export function SidebarNavSection({
+  label,
+  action,
+  className,
+  children,
+  ...props
+}: SidebarNavSectionProps) {
+  return (
+    <div
+      data-slot="sidebar-nav-section"
+      className={cn('flex flex-col gap-1', className)}
+      {...props}
+    >
+      {label && (
+        <div className="flex min-h-6 items-center justify-between gap-2 pb-1 pl-2.5">
+          <SectionLabel asChild>
+            <span>{label}</span>
+          </SectionLabel>
+          {action}
+        </div>
+      )}
+      <ul className="flex flex-col gap-0.5">{children}</ul>
+    </div>
+  );
+}
+
+export interface SidebarNavItemProps extends React.ComponentProps<'button'> {
+  /** Leading icon (a Phosphor icon): drawn regular, and in its `fill` weight while active. */
+  icon?: React.ReactNode;
+  /** A different icon while active, when the filled version of `icon` is not the right mark. */
+  activeIcon?: React.ReactNode;
+  /**
+   * The current page: a small primary bar on the left edge, a semibold label, the icon filled,
+   * a soft primary tint and `aria-current="page"`.
+   */
+  active?: boolean;
+  /**
+   * Trailing content, e.g. a count. It is not part of the item's accessible name: it is read as
+   * the item's description ("All contacts", description "2").
+   */
+  badge?: React.ReactNode;
+  /**
+   * What the badge means, read instead of it and shown as its tooltip, e.g. "2 contacts".
+   * Recommended when the badge is a bare number.
+   */
+  badgeLabel?: string;
+  /**
+   * Render the child element (typically the router's `<Link>`) instead of a button. The icon
+   * and the badge are added around the child's own content (its label).
+   */
+  asChild?: boolean;
+  /**
+   * A small control over the end of the item (e.g. a "More" menu trigger), shown while the item
+   * is hovered or focused with the keyboard, or while its menu is open; it takes the badge's place meanwhile.
+   * Always shown on devices that can't hover.
+   */
+  action?: React.ReactNode;
+  /**
+   * The item is a drop target (`useDropTarget`): outlined while an item it accepts is dragged,
+   * tinted while that item is over it. Pass the hook's `ref` as the item's `ref`.
+   */
+  dropState?: DropState;
+  /**
+   * Its depth in a tree of items (folders under a place): each level indents it one step.
+   * Items of a tree are siblings in the section's list, in the tree's order.
+   */
+  level?: number;
+  /**
+   * The item holds other items, shown under it while `expanded`: hovering it swaps its icon for
+   * a caret that toggles them (also shown on keyboard focus). Leave it out for a leaf.
+   */
+  onExpandedChange?: (expanded: boolean) => void;
+  expanded?: boolean;
+  /** Accessible name of the caret, e.g. "Show the folders of Projects". */
+  expandLabel?: string;
+}
+
+/** Indentation of each tree level, on the spacing scale: the icon moves one step per level. */
+const LEVEL_PADDING = ['pl-2.5', 'pl-6.5', 'pl-10.5', 'pl-14.5', 'pl-18.5', 'pl-22.5'] as const;
+/** Where the caret sits on each level: over the icon. */
+const LEVEL_TOGGLE_OFFSET = [
+  'left-2',
+  'left-6',
+  'left-10',
+  'left-14',
+  'left-18',
+  'left-22',
+] as const;
+
+/**
+ * One navigation entry. The label is the children (or, with `asChild`, the link's children):
+ * `<SidebarNavItem asChild icon={<UsersIcon />} active><Link to="/">Contacts</Link></SidebarNavItem>`.
+ */
+export function SidebarNavItem({
+  icon,
+  activeIcon,
+  active = false,
+  badge,
+  badgeLabel,
+  asChild = false,
+  action,
+  dropState,
+  level = 0,
+  onExpandedChange,
+  expanded = false,
+  expandLabel,
+  className,
+  children,
+  ...props
+}: SidebarNavItemProps) {
+  const Comp = asChild ? SlotPrimitive.Slot : 'button';
+  const badgeId = useId();
+  const hasBadge = badge != null;
+  const depth = Math.min(level, LEVEL_PADDING.length - 1);
+  const expandable = onExpandedChange !== undefined;
+  return (
+    <li className="group/nav-row relative">
+      <Comp
+        data-slot="sidebar-nav-item"
+        data-active={active || undefined}
+        data-drop={dropState}
+        aria-current={active ? 'page' : undefined}
+        aria-describedby={hasBadge ? badgeId : undefined}
+        {...(asChild ? {} : { type: 'button' as const })}
+        className={cn(
+          'group/nav-item flex h-8 w-full min-w-0 items-center gap-2.5 whitespace-nowrap rounded-md pr-2.5 text-left text-sidebar-foreground text-sm outline-none transition-colors',
+          LEVEL_PADDING[depth],
+          'hover:bg-muted hover:text-foreground',
+          'focus-ring',
+          'data-[active]:bg-primary-soft data-[active]:font-semibold data-[active]:text-foreground data-[active]:hover:bg-primary-soft',
+          DROP_TARGET_CLASS_NAME,
+          "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
+          className,
+        )}
+        {...props}
+      >
+        {/* The mark: plain primary, with a soft primary tint behind the item. */}
+        {active && (
+          <span
+            aria-hidden
+            className="absolute top-1/2 -left-3 h-6 w-0.75 -translate-y-1/2 rounded-r-full bg-primary"
+          />
+        )}
+        {icon && (
+          <span
+            aria-hidden
+            className={cn(
+              'flex text-muted-foreground transition-colors group-hover/nav-item:text-foreground',
+              active && 'text-foreground',
+              // The caret takes the icon's place while the row is hovered or focused with the keyboard.
+              expandable &&
+                'group-has-focus-visible/nav-row:invisible group-hover/nav-row:invisible [@media(hover:none)]:invisible',
+            )}
+          >
+            {/* Phosphor draws a real filled version of each icon: the active one uses it. */}
+            <IconContext.Provider value={active ? FILLED_ICONS : REGULAR_ICONS}>
+              {active && activeIcon ? activeIcon : icon}
+            </IconContext.Provider>
+          </span>
+        )}
+        <SlotPrimitive.Slottable>{children}</SlotPrimitive.Slottable>
+        {hasBadge && (
+          // Hidden from the name; `aria-describedby` still reads it (or its label).
+          <span
+            aria-hidden
+            title={badgeLabel}
+            className={cn(
+              'ml-auto text-muted-foreground text-xs tabular-nums',
+              action &&
+                'group-has-focus-visible/nav-row:invisible group-hover/nav-row:invisible group-has-[[data-state=open]]/nav-row:invisible [@media(hover:none)]:invisible',
+            )}
+          >
+            {badge}
+          </span>
+        )}
+        {hasBadge && (
+          <span id={badgeId} hidden>
+            {badgeLabel ?? badge}
+          </span>
+        )}
+      </Comp>
+      {expandable && (
+        <button
+          type="button"
+          data-slot="sidebar-nav-item-toggle"
+          aria-label={expandLabel}
+          aria-expanded={expanded}
+          title={expandLabel}
+          onClick={() => onExpandedChange(!expanded)}
+          className={cn(
+            'absolute top-1.5 flex size-5 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring',
+            // Shown with the row's hover or keyboard focus, at once: it swaps places with the icon.
+            'opacity-0 group-has-focus-visible/nav-row:opacity-100 group-hover/nav-row:opacity-100 [@media(hover:none)]:opacity-100',
+            LEVEL_TOGGLE_OFFSET[depth],
+          )}
+        >
+          <CaretRightIcon
+            aria-hidden
+            className={cn('size-3.5 transition-transform', expanded && 'rotate-90')}
+          />
+        </button>
+      )}
+      {action && (
+        <div
+          data-slot="sidebar-nav-item-action"
+          className="absolute inset-y-0 right-1 flex items-center opacity-0 has-focus-visible:opacity-100 group-hover/nav-row:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100"
+        >
+          {action}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export interface SidebarNavNoteProps extends React.ComponentProps<'li'> {
+  /** A small icon before the text, e.g. a lock. */
+  icon?: React.ReactNode;
+  /** Render the child element (a `p`, outside a section) with the note's look. */
+  asChild?: boolean;
+}
+
+/** A quiet line of the sidebar: why a section is empty, or a notice under the navigation. */
+export function SidebarNavNote({
+  icon,
+  asChild = false,
+  className,
+  children,
+  ...props
+}: SidebarNavNoteProps) {
+  const Comp = asChild ? SlotPrimitive.Slot : 'li';
+  return (
+    <Comp
+      data-slot="sidebar-nav-note"
+      className={cn(
+        'flex items-center gap-2 px-2.5 py-1 text-muted-foreground text-xs [&_svg]:size-3.5 [&_svg]:shrink-0',
+        className,
+      )}
+      {...props}
+    >
+      {icon}
+      <SlotPrimitive.Slottable>{children}</SlotPrimitive.Slottable>
+    </Comp>
+  );
+}

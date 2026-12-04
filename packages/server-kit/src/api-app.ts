@@ -1,0 +1,98 @@
+import { APP_PROTOCOL_PATHS, appBasePath } from '@ismou-workspace/contracts';
+import { type Env, Hono } from 'hono';
+import { csrf } from 'hono/csrf';
+import { secureHeaders } from 'hono/secure-headers';
+import { createErrorHandler, handleNotFound } from './error-handling.ts';
+import type { Logger } from './logger.ts';
+import { createRequestLogging } from './request-logging.middleware.ts';
+import { mountSinglePageApp } from './single-page-app.ts';
+
+export interface ApiAppOptions {
+  /**
+   * Public URL of the server: its origin is the only one allowed to send cookie-authenticated
+   * mutations. When it has a base path (`https://example.com/apps/drive`, behind a gateway
+   * serving several apps on one host), everything is served under it, the gateway passing paths
+   * on unchanged: routes stay declared from `/`.
+   */
+  publicUrl: string;
+  /** Feature routes, each mounted at `/` (under the base path, if any). */
+  // biome-ignore lint/suspicious/noExplicitAny: each sub-app carries its own env and schema types.
+  routes: readonly Hono<any, any, any>[];
+  /** The built web client and the path prefixes it must never answer. Omitted in tests. */
+  webClient?: { root: string; serverPrefixes: readonly string[] };
+  /**
+   * Path prefixes of public resources other origins display (e.g. icons shown by the app
+   * switcher of another app). They get `Cross-Origin-Resource-Policy: cross-origin`; every other
+   * response keeps `same-origin`. Every app's icon is always included.
+   */
+  crossOriginResources?: readonly string[];
+  /**
+   * Path prefixes under `/api/` of server-to-server routes authenticated by credentials a browser
+   * never attaches on its own (a Bearer token, a JWT in the body). No cross-site form can
+   * forge such requests, and they carry no `Origin`: CSRF protection is skipped for them.
+   */
+  csrfExemptPrefixes?: readonly string[];
+  /**
+   * The server's logger: every request gets one line, unexpected errors get their stack.
+   * Without one (tests), requests are not logged.
+   */
+  logger?: Logger;
+}
+
+const sameOriginHeaders = secureHeaders();
+const crossOriginHeaders = secureHeaders({ crossOriginResourcePolicy: 'cross-origin' });
+
+/**
+ * The HTTP stack every API shares: request logging, secure headers, CSRF protection of
+ * `/api/*`, the feature routes, the web client, and JSON errors.
+ */
+export function createApiApp<AppEnv extends Env = Env>({
+  publicUrl,
+  routes,
+  webClient,
+  crossOriginResources = [],
+  csrfExemptPrefixes = [],
+  logger,
+}: ApiAppOptions) {
+  const basePath = appBasePath(publicUrl);
+  /** A request's path from the server's root: without its base path. */
+  const pathOf = (path: string) => path.slice(basePath.length) || '/';
+  const publicPrefixes = [APP_PROTOCOL_PATHS.icon, ...crossOriginResources];
+  const isCrossOriginResource = (path: string) =>
+    publicPrefixes.some((prefix) => pathOf(path).startsWith(prefix));
+
+  const app = new Hono<AppEnv>();
+  if (logger) app.use(...createRequestLogging(logger));
+  app.use((context, next) =>
+    isCrossOriginResource(context.req.path)
+      ? crossOriginHeaders(context, next)
+      : sameOriginHeaders(context, next),
+  );
+  const csrfProtection = csrf({ origin: new URL(publicUrl).origin });
+  // The core's back-channel logout is a form post from a server, without an Origin: it is
+  // authenticated by the logout token the core signs, never by cookies. So are its calls to
+  // what an app provides (a DELETE has no body, hence no JSON type), with a provider token.
+  const exempt = [
+    APP_PROTOCOL_PATHS.backChannelLogout,
+    APP_PROTOCOL_PATHS.providedEntities.replace(/:type$/, ''),
+    // The core's calls to the app's server actions, authenticated by the handler token it signs.
+    APP_PROTOCOL_PATHS.handledAction.replace(/:type\/:action$/, ''),
+    ...csrfExemptPrefixes,
+  ];
+  app.use(`${basePath}/api/*`, (context, next) =>
+    exempt.some((prefix) => pathOf(context.req.path).startsWith(prefix))
+      ? next()
+      : csrfProtection(context, next),
+  );
+  const features = new Hono<AppEnv>();
+  for (const featureRoutes of routes) features.route('/', featureRoutes);
+  if (webClient) mountSinglePageApp(features, { ...webClient, basePath });
+  if (basePath) {
+    // `/apps/drive` itself: the web client's relative addresses need the trailing slash.
+    app.get(basePath, (context) => context.redirect(`${basePath}/`));
+  }
+  app.route(basePath || '/', features);
+  app.onError(createErrorHandler(logger));
+  app.notFound(handleNotFound);
+  return app;
+}

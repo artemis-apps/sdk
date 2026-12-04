@@ -1,0 +1,40 @@
+# Entity types
+
+An entity type is a versioned JSON document (`EntityTypeDefinition`, `packages/contracts/src/entity-types.ts`), written once in a **type package** that every app using the type depends on: `@ismou-workspace/contacts-contracts` (`contacts.contact`), `@ismou-workspace/calendar-contracts` (`calendar.calendar`, `calendar.event`), `@ismou-workspace/drive-contracts` (`drive.item`). A type package holds the zod schemas of the entity's data and inputs, the definition generated from them, its translations and helpers (expanding a series of events, for instance). The core never imports one.
+
+```json
+{
+  "id": "calendar.event",
+  "version": 1,
+  "parent": "calendar.calendar",
+  "titleFields": ["title"],
+  "schema": { "…": "JSON Schema of the data, generated from zod" },
+  "permissions": { "read": null, "write": "read", "share": "read" },
+  "operations": {
+    "list": "read",
+    "read": "read",
+    "create": "write",
+    "update": "write",
+    "delete": "write",
+    "delete-occurrence": "write"
+  },
+  "messages": {
+    "en": {
+      "name": "Event",
+      "plural": "Events",
+      "permissions": { "read": { "label": "See events", "description": "…" }, "…": {} },
+      "operations": { "delete-occurrence": "Delete one occurrence" }
+    },
+    "fr": { "…": "…" }
+  }
+}
+```
+
+- **Id**: `<namespace>.<name>`, lowercase (`calendar.event`). The namespace is also where the providing apps report their activity (`calendar:event-created`).
+- **Permissions** form a tree rooted at `read`: each names the permission it builds on (`null` for `read` only). `read` and `share` are required in every type; the type chooses what `share` builds on (`"share": "read"`: any reader may reshare). Holding a permission is holding everything it builds on.
+- **Operations** each need one permission. `list` and `read` are required and need `read`; `create`, `update` and `delete` are the standard writes; anything else is the type's own operation (`delete-occurrence`, a contact's `photo`, a drive item's `content`). Sharing is not an operation: the core does it, under the `share` permission.
+- **Parent**: an entity may live in a parent of the declared type (an event in a calendar, a drive item in a folder of the same type). A parent always belongs to the same provider and the same owner. Permissions inherit **by name** from a parent to its children: a share of a calendar with `write` lets its events be written.
+- **Schema** documents the data (the admin reviews it); the core never validates data. Consumers validate what they receive with the type package's zod schemas, and leave out (and log) what is off contract.
+- **Messages**: the type's name, its permissions (label and description, shown on the consent screen and in share dialogs) and its operations, in English at least.
+- **Versions** are integers. A new version only adds (a permission, an operation, an optional field, a translation); anything breaking is a new type id. The core keeps, for each id, the definition of the highest version declared by an enrolled app; the same version declared with different contents is refused at enrollment.
+- The core validates each definition when it receives it: one root `read`, `share` present, no cycle, every operation on a declared permission, `list` and `read` on `read`, a parent that is a declared type.

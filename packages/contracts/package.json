@@ -1,0 +1,54 @@
+{
+  "name": "@ismou-workspace/contracts",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./contacts": "./src/contacts/index.ts",
+    "./google": "./src/google/index.ts",
+    "./office": "./src/office/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ismou-workspace/tsconfig": "workspace:^",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ismou-workspace/sdk.git",
+    "directory": "packages/contracts"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./contacts": {
+        "types": "./dist/contacts/index.d.ts",
+        "default": "./dist/contacts/index.js"
+      },
+      "./google": {
+        "types": "./dist/google/index.d.ts",
+        "default": "./dist/google/index.js"
+      },
+      "./office": {
+        "types": "./dist/office/index.d.ts",
+        "default": "./dist/office/index.js"
+      }
+    }
+  }
+}

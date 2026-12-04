@@ -1,0 +1,385 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+
+/* Lets consuming apps generate the utilities used by these components. */
+@source "./";
+
+/*
+ * COLOR SYSTEM
+ *
+ * Palette: blue, cyan, green, violet, yellow, orange, red. One calm, human register (moderate chroma,
+ * never neon). Each colour has the same shades:
+ *   --<c>              the solid colour (fills, icons)
+ *   --<c>-light/-dark  the two ends of its texture gradient: same hue, a small lightness step
+ *   --<c>-soft         a pale tint, for backgrounds (alerts, badges)
+ *   --<c>-foreground   readable text on the tint or on white
+ *   --<c>-deep         a deep, quiet version, for large painted surfaces (sign-in)
+ * Utilities: `bg-blue`, `bg-blue-soft`, `text-blue-foreground`...
+ *
+ * Semantic aliases, identical in every app: info → blue, success → green, warning → yellow,
+ * danger → red (`destructive` is kept as an alias of danger). Each exposes the base, `-soft`
+ * and `-foreground` shades: `bg-danger-soft text-danger-foreground`.
+ *
+ * Primary: the app's own colour, picked from the palette with `data-primary` on the app root
+ * (`<html data-primary="green">`); blue when absent. Core = blue, account = orange, contacts = green, drive = blue, calendar = cyan, admin = red.
+ * Only three things use it: focus rings (the plain primary, `--ring`), primary buttons and the
+ * app's icon/favicon (both with the primary texture). The attribute works on any element,
+ * which is how an app icon keeps its colour on another app's page.
+ *
+ * Primary texture (`primary-texture`): the film grain (the hero) over a light gradient of the
+ * primary (`--primary-light` → `--primary-dark`). Used by primary buttons, app icons and
+ * favicons. Human rather than technological: a texture, never a multi-hue gradient. Beyond
+ * those, the grain stays rare: the sign-in painted half (`GrainSurface`) and nothing else (file
+ * icons draw their own, quieter, in `brand/kind-icons.ts`).
+ * The hex twins of the `-light/-dark` shades live in `brand/app-brands.ts` (favicons).
+ */
+
+:root {
+  /*
+   * Radius rule: controls (buttons, inputs, menu items, skeletons) use `rounded-md`,
+   * surfaces (cards, dialogs, popovers, menus) use `rounded-xl`, badges and avatars are
+   * `rounded-full`. Two refinements: the 16px checkbox uses `rounded-sm` (md would turn it
+   * into a circle that reads as a radio), and inline alerts sit in between with `rounded-lg`.
+   * Brand glyphs (app icons, favicons) round every corner on their own 24px grid: feet and
+   * teeth like a control, apexes more generously.
+   * Every other step derives from `--radius`, so the whole scale moves as one.
+   */
+  --radius: 0.625rem;
+
+  /*
+   * The interface is light and calm: a barely tinted canvas (the page, behind the sidebar and
+   * the topbar, a touch of the app's primary in its grey), near-white panels on it, white
+   * surfaces, cool neutral greys.
+   */
+  /* Mostly grey, with a breath of the app's primary: each app's canvas feels like its own. */
+  --background: oklch(from var(--primary) 0.97 0.005 h);
+  --foreground: oklch(0.22 0.018 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.018 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.018 260);
+  --secondary: oklch(0.96 0.004 255);
+  --secondary-foreground: oklch(0.3 0.025 260);
+  --muted: oklch(0.965 0.004 255);
+  --muted-foreground: oklch(0.53 0.018 258);
+  --accent: oklch(0.955 0.005 255);
+  --accent-foreground: oklch(0.3 0.025 260);
+  --border: oklch(0.92 0.005 255);
+  --input: oklch(0.9 0.006 255);
+
+  /* The panels of the application frame (`Panel`): where the content of a page sits. */
+  --panel: oklch(1 0 0);
+  /* The sidebar's navigation, on the canvas. */
+  --sidebar-foreground: oklch(0.38 0.02 260);
+  --sidebar-accent: oklch(0.945 0.006 255);
+  --sidebar-accent-foreground: oklch(0.22 0.018 260);
+
+  /* Palette. */
+  --blue: oklch(0.52 0.17 262);
+  --blue-light: oklch(0.57 0.16 259);
+  --blue-dark: oklch(0.47 0.17 264);
+  --blue-soft: oklch(0.965 0.018 255);
+  --blue-foreground: oklch(0.44 0.15 262);
+  --blue-deep: oklch(0.31 0.1 263);
+
+  --cyan: oklch(0.6 0.1 205);
+  --cyan-light: oklch(0.65 0.1 200);
+  --cyan-dark: oklch(0.54 0.1 210);
+  --cyan-soft: oklch(0.965 0.02 200);
+  --cyan-foreground: oklch(0.45 0.08 210);
+  --cyan-deep: oklch(0.32 0.06 210);
+
+  --green: oklch(0.55 0.12 155);
+  --green-light: oklch(0.62 0.12 152);
+  --green-dark: oklch(0.5 0.11 157);
+  --green-soft: oklch(0.965 0.025 155);
+  --green-foreground: oklch(0.43 0.09 157);
+  --green-deep: oklch(0.31 0.06 158);
+
+  --violet: oklch(0.52 0.15 295);
+  --violet-light: oklch(0.58 0.14 293);
+  --violet-dark: oklch(0.47 0.15 297);
+  --violet-soft: oklch(0.965 0.02 295);
+  --violet-foreground: oklch(0.44 0.13 295);
+  --violet-deep: oklch(0.31 0.09 295);
+
+  --yellow: oklch(0.8 0.13 85);
+  --yellow-light: oklch(0.85 0.12 88);
+  --yellow-dark: oklch(0.74 0.13 80);
+  --yellow-soft: oklch(0.97 0.04 90);
+  --yellow-foreground: oklch(0.47 0.09 65);
+  --yellow-deep: oklch(0.35 0.06 75);
+
+  --orange: oklch(0.68 0.14 55);
+  --orange-light: oklch(0.73 0.13 58);
+  --orange-dark: oklch(0.62 0.15 50);
+  --orange-soft: oklch(0.965 0.03 60);
+  --orange-foreground: oklch(0.5 0.12 45);
+  --orange-deep: oklch(0.33 0.07 45);
+
+  --red: oklch(0.555 0.205 27);
+  --red-light: oklch(0.6 0.2 27);
+  --red-dark: oklch(0.5 0.2 26);
+  --red-soft: oklch(0.965 0.022 22);
+  --red-foreground: oklch(0.5 0.19 27);
+  --red-deep: oklch(0.32 0.11 26);
+
+  /* Semantic aliases: the same in every app. */
+  --info: var(--blue);
+  --info-soft: var(--blue-soft);
+  --info-foreground: var(--blue-foreground);
+  --success: var(--green);
+  --success-soft: var(--green-soft);
+  --success-foreground: var(--green-foreground);
+  --warning: var(--yellow);
+  --warning-soft: var(--yellow-soft);
+  --warning-foreground: var(--yellow-foreground);
+  --danger: var(--red);
+  --danger-soft: var(--red-soft);
+  --danger-foreground: var(--red-foreground);
+  --destructive: var(--danger);
+
+  /*
+   * Film grain: tiled SVG fractal noise, white with alpha, blended in `overlay`. It is the hero
+   * of the primary texture; the gradient under it stays quiet.
+   */
+  --grain-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Primary. Every shade is declared in each block (not derived at :root), so a nested
+ * `data-primary` recomputes all of them for its subtree.
+ */
+:root,
+[data-primary="blue"] {
+  --primary: var(--blue);
+  --primary-light: var(--blue-light);
+  --primary-dark: var(--blue-dark);
+  --primary-soft: var(--blue-soft);
+  --primary-deep: var(--blue-deep);
+  --primary-foreground: oklch(0.99 0.004 250);
+  --ring: var(--primary);
+}
+
+[data-primary="cyan"] {
+  --primary: var(--cyan);
+  --primary-light: var(--cyan-light);
+  --primary-dark: var(--cyan-dark);
+  --primary-soft: var(--cyan-soft);
+  --primary-deep: var(--cyan-deep);
+  --primary-foreground: oklch(0.99 0.006 200);
+  --ring: var(--primary);
+}
+
+[data-primary="green"] {
+  --primary: var(--green);
+  --primary-light: var(--green-light);
+  --primary-dark: var(--green-dark);
+  --primary-soft: var(--green-soft);
+  --primary-deep: var(--green-deep);
+  --primary-foreground: oklch(0.99 0.006 155);
+  --ring: var(--primary);
+}
+
+[data-primary="violet"] {
+  --primary: var(--violet);
+  --primary-light: var(--violet-light);
+  --primary-dark: var(--violet-dark);
+  --primary-soft: var(--violet-soft);
+  --primary-deep: var(--violet-deep);
+  --primary-foreground: oklch(0.99 0.006 295);
+  --ring: var(--primary);
+}
+
+[data-primary="yellow"] {
+  --primary: var(--yellow);
+  --primary-light: var(--yellow-light);
+  --primary-dark: var(--yellow-dark);
+  --primary-soft: var(--yellow-soft);
+  --primary-deep: var(--yellow-deep);
+  /* Yellow is light: dark text, not white. */
+  --primary-foreground: oklch(0.3 0.06 70);
+  --ring: var(--primary);
+}
+
+[data-primary="orange"] {
+  --primary: var(--orange);
+  --primary-light: var(--orange-light);
+  --primary-dark: var(--orange-dark);
+  --primary-soft: var(--orange-soft);
+  --primary-deep: var(--orange-deep);
+  --primary-foreground: oklch(0.99 0.006 55);
+  --ring: var(--primary);
+}
+
+[data-primary="red"] {
+  --primary: var(--red);
+  --primary-light: var(--red-light);
+  --primary-dark: var(--red-dark);
+  --primary-soft: var(--red-soft);
+  --primary-deep: var(--red-deep);
+  --primary-foreground: oklch(0.99 0.006 25);
+  --ring: var(--primary);
+}
+
+/*
+ * The frame gutter: the one horizontal margin of the main panel, in every app and page.
+ * `AppFrame` pads its content and its topbar with it; full-bleed content reads it
+ * (`px-(--frame-gutter)`). Defined here only: apps never set it.
+ */
+[data-slot="app-frame"] {
+  --frame-gutter: 1rem;
+
+  @media (width >= 48rem) {
+    --frame-gutter: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    --frame-gutter: 2.5rem;
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-panel: var(--panel);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-foreground: var(--blue-foreground);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-cyan-foreground: var(--cyan-foreground);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-green-foreground: var(--green-foreground);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-foreground: var(--violet-foreground);
+  --color-yellow: var(--yellow);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-yellow-foreground: var(--yellow-foreground);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-orange-foreground: var(--orange-foreground);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-red-foreground: var(--red-foreground);
+
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-destructive: var(--destructive);
+}
+
+/*
+ * The primary texture: the grain over a light gradient of the primary. Two noise scales,
+ * offset, so the tile never repeats visibly. Text on it is `--primary-foreground`.
+ */
+@utility primary-texture {
+  background-color: var(--primary);
+  background-image:
+    var(--grain-noise), var(--grain-noise),
+    linear-gradient(165deg, var(--primary-light), var(--primary-dark));
+  background-size:
+    72px 72px,
+    44px 44px,
+    100% 100%;
+  background-position:
+    0 0,
+    17px 29px,
+    0 0;
+  background-blend-mode: overlay, soft-light, normal;
+  color: var(--primary-foreground);
+}
+
+/*
+ * The primary texture, toned down for controls (buttons, FABs): one grain layer in
+ * `soft-light` instead of overlay + soft-light, on a larger tile. On a mid-tone primary,
+ * overlay is at its strongest, and controls carry text: the full texture is kept for icons.
+ */
+@utility primary-texture-subtle {
+  background-color: var(--primary);
+  background-image:
+    var(--grain-noise), linear-gradient(165deg, var(--primary-light), var(--primary-dark));
+  background-size:
+    96px 96px,
+    100% 100%;
+  background-blend-mode: soft-light, normal;
+  color: var(--primary-foreground);
+}
+
+/* The keyboard focus mark of every control: a soft ring in the focus colour. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: none;
+    @apply ring-3 ring-ring/50;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /*
+   * Tailwind resets buttons to the default arrow. Everything clickable shows the hand instead,
+   * so rows and items read as actionable (links already do).
+   */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+@layer components {
+  /* The band of `useAreaSelection`, drawn by @viselect over the page: a tint of the primary. */
+  .selection-area {
+    @apply rounded-sm border border-primary/50 bg-primary/10;
+  }
+}

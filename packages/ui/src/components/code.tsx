@@ -1,0 +1,75 @@
+import { useSharedMessages } from '@ismou-workspace/translations/react';
+import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
+import * as React from 'react';
+import { cn } from '../lib/cn.ts';
+import { Button } from './button.tsx';
+
+/** How long "Copied" shows after a copy. */
+const COPIED_FEEDBACK_MS = 2000;
+
+export interface CodeProps extends React.ComponentProps<'code'> {
+  /** An identifier rather than something to read: muted, and broken anywhere to fit. */
+  identifier?: boolean;
+}
+
+/** A technical value inline: an action name, an id. */
+export function Code({ identifier = false, className, ...props }: CodeProps) {
+  return (
+    <code
+      data-slot="code"
+      className={cn(
+        'font-mono text-xs',
+        identifier && 'break-all text-muted-foreground',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** A block of formatted data, e.g. pretty-printed JSON; scrolls sideways when too wide. */
+export function CodeBlock({ className, ...props }: React.ComponentProps<'pre'>) {
+  return (
+    <pre
+      data-slot="code-block"
+      className={cn(
+        'overflow-x-auto rounded-lg bg-muted/60 p-3 font-mono text-xs leading-relaxed',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface CopyableCodeBlockProps {
+  /** The text shown, and copied as it is. */
+  value: string;
+  className?: string;
+}
+
+/** A block of formatted data people copy elsewhere (a manifest to paste), with its copy button. */
+export function CopyableCodeBlock({ value, className }: CopyableCodeBlockProps) {
+  const messages = useSharedMessages();
+  const [copied, setCopied] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+  };
+
+  return (
+    <div data-slot="copyable-code-block" className={cn('relative', className)}>
+      <CodeBlock className="max-h-96 pr-24 text-left">{value}</CodeBlock>
+      <Button size="sm" variant="outline" className="absolute top-2 right-2" onClick={copy}>
+        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? messages.ui.codeBlock.copied : messages.common.copy}
+      </Button>
+    </div>
+  );
+}

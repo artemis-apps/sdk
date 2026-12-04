@@ -1,0 +1,167 @@
+/**
+ * The texts every app shares, in English, the source of every other language: the actions
+ * apps repeat (`common`), the design system's own (`ui`, by component) and the platform's
+ * (`platform`: what `@ismou-workspace/app-react` shows around an app). An app's own texts live in the
+ * app (`web/src/translations`), merged over these by `createMessagesHook`.
+ */
+export const sharedEn = {
+  common: {
+    add: 'Add',
+    back: 'Back',
+    cancel: 'Cancel',
+    close: 'Close',
+    copy: 'Copy',
+    create: 'Create',
+    delete: 'Delete',
+    done: 'Done',
+    download: 'Download',
+    edit: 'Edit',
+    loading: 'Loading',
+    more: 'More',
+    move: 'Move',
+    next: 'Next',
+    open: 'Open',
+    previous: 'Previous',
+    remove: 'Remove',
+    rename: 'Rename',
+    retry: 'Try again',
+    save: 'Save',
+    search: 'Search',
+    share: 'Share',
+    undo: 'Undo',
+    you: 'You',
+    or: 'or',
+    moreActions: 'More actions',
+    actionsFor: (name: string) => `Actions for ${name}`,
+    select: (name: string) => `Select ${name}`,
+  },
+  ui: {
+    accountMenu: {
+      label: 'Account menu',
+      manageAccount: 'Manage account',
+      signOut: 'Sign out',
+    },
+    appFrame: {
+      credit: 'by Ismou',
+      navigation: 'Navigation',
+      openNavigation: 'Open navigation',
+      closeNavigation: 'Close navigation',
+    },
+    appSwitcher: {
+      label: 'Apps',
+    },
+    avatarPicker: {
+      title: 'Profile picture',
+      description: 'Upload a photo, or let us draw a face for you.',
+      uploadSection: 'Upload a photo',
+      choosePhoto: 'Choose a photo',
+      replacePhoto: 'Photo, drop another image to replace it',
+      photo: 'Photo',
+      removePhoto: 'Remove the photo',
+      yourPick: 'Your pick',
+      dropHere: 'Drop a photo here',
+      dropItHere: 'Drop it here',
+      /** "or browse your files", `link` highlighted: `before` and `after` surround it. */
+      browse: { before: 'or ', link: 'browse your files', after: '' },
+      limits: (formats: string, megabytes: string) => `${formats} · up to ${megabytes} MB`,
+      tooLarge: (megabytes: string) => `Choose an image of ${megabytes} MB at most.`,
+      tooMany: 'Choose a single image.',
+      wrongType: (formats: string) => `Choose a ${formats} image.`,
+      generateSection: 'Generate a face',
+      generate: 'Generate a face',
+      generatedFace: 'The generated face',
+      removeGenerated: 'Remove the generated face',
+      another: 'Another one',
+    },
+    codeBlock: {
+      copied: 'Copied',
+    },
+    dateRange: {
+      from: 'From',
+      to: 'To',
+      /** Between the two dates: "[from] to [to]". */
+      separator: 'to',
+    },
+    dragAndDrop: {
+      /** The name of a dragged item that has none. */
+      item: 'item',
+      pickedUp: (item: string) => `Picked up ${item}.`,
+      over: (item: string, target: string) => `${item} is over ${target}.`,
+      notAccepted: (item: string, target: string) => `${item} can't be dropped on ${target}.`,
+      droppedOn: (item: string, target: string) => `${item} was dropped on ${target}.`,
+      dropped: (item: string) => `${item} was dropped.`,
+      cancelled: (item: string) => `Dragging ${item} was cancelled.`,
+    },
+    miniMonth: {
+      previousMonth: 'Previous month',
+      nextMonth: 'Next month',
+    },
+    searchBox: {
+      clear: 'Clear search',
+    },
+    searchableOptions: {
+      noMatch: 'No match.',
+    },
+    select: {
+      /** A select's label before its choice: "Level: Errors only". */
+      labelled: (label: string) => `${label}:`,
+    },
+    selectionBar: {
+      label: 'Selection',
+      clear: 'Clear selection',
+    },
+    shareDialog: {
+      searchLabel: 'Add people by name or email',
+      searchFailed: 'Unable to search',
+      noOneElse: 'No one else matches.',
+      matchingPeople: 'Matching people',
+      addPerson: (name: string) => `Add ${name}`,
+      accessOf: (name: string, level: string) => `Access of ${name}: ${level}`,
+      leave: 'Leave',
+      removeAccess: 'Remove access',
+      peopleWithAccess: 'People with access',
+      loadingPeople: 'Loading people with access',
+      loadFailed: 'Unable to load who has access',
+      ownerGone: "The owner's account no longer exists.",
+      saveFailed: 'Unable to save the change',
+    },
+    sidebarNav: {
+      label: 'Main',
+    },
+    sortableRowList: {
+      /** The name of a row that has none. */
+      row: 'the row',
+      move: (row: string) => `Move ${row}`,
+      moveRow: 'Move this row',
+      pickedUp: (row: string) => `Picked up ${row}.`,
+      at: (row: string, place: number, total: number) => `${row} is at place ${place} of ${total}.`,
+      droppedAt: (row: string, place: number, total: number) =>
+        `${row} dropped at place ${place} of ${total}.`,
+      dropped: (row: string) => `${row} dropped.`,
+      cancelled: (row: string) => `Moving ${row} was cancelled.`,
+    },
+    viewer: {
+      preview: 'Preview',
+    },
+    retryMessage: {
+      title: (service: string) => `Unable to reach ${service}`,
+    },
+    routeError: {
+      notFoundTitle: 'Page not found',
+      notFoundDescription: 'The page you are looking for does not exist.',
+      errorTitle: 'Something went wrong',
+      errorDescription: 'An unexpected error occurred. Reload the page to try again.',
+    },
+  },
+  platform: {
+    /** What could not be reached when the app's session can't be read. */
+    application: 'the application',
+    unenrolledTitle: 'This application is not enrolled yet',
+    unenrolledDescription:
+      'An administrator enrolls it from the platform’s administration, which reads its manifest here. If the platform cannot reach this address, paste the manifest below under Applications › Enroll. This page goes on by itself once it is done.',
+    reviewEnrollment: 'Enroll it',
+    redirectingToSignIn: 'Redirecting you to sign in',
+  },
+};
+
+export type SharedMessages = typeof sharedEn;

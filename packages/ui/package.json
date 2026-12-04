@@ -1,0 +1,116 @@
+{
+  "name": "@ismou-workspace/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.svg"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./vite": "./src/vite/ismou-favicon.plugin.ts",
+    "./vite/phosphor-icons": "./src/vite/phosphor-icons.plugin.ts",
+    "./brand": "./src/brand/app-brands.ts",
+    "./brand/kind-icons": "./src/brand/kind-icons.ts",
+    "./favicons/core.svg": "./src/brand/favicons/core.svg",
+    "./favicons/account.svg": "./src/brand/favicons/account.svg",
+    "./favicons/contacts.svg": "./src/brand/favicons/contacts.svg",
+    "./favicons/drive.svg": "./src/brand/favicons/drive.svg",
+    "./favicons/calendar.svg": "./src/brand/favicons/calendar.svg",
+    "./favicons/bridge.svg": "./src/brand/favicons/bridge.svg",
+    "./favicons/office.svg": "./src/brand/favicons/office.svg",
+    "./favicons/admin.svg": "./src/brand/favicons/admin.svg"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json && node ../../scripts/copy-assets.mjs",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ismou-workspace/translations": "workspace:^",
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/modifiers": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
+    "@dnd-kit/utilities": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
+    "@phosphor-icons/react": "catalog:",
+    "@viselect/vanilla": "catalog:",
+    "boring-avatars": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "date-fns": "catalog:",
+    "open-bot-avatar": "catalog:",
+    "radix-ui": "catalog:",
+    "react-dropzone": "catalog:",
+    "sonner": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vite": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ismou-workspace/tsconfig": "workspace:^",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ismou-workspace/sdk.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./styles.css": "./dist/styles.css",
+      "./vite": {
+        "types": "./dist/vite/ismou-favicon.plugin.d.ts",
+        "default": "./dist/vite/ismou-favicon.plugin.js"
+      },
+      "./vite/phosphor-icons": {
+        "types": "./dist/vite/phosphor-icons.plugin.d.ts",
+        "default": "./dist/vite/phosphor-icons.plugin.js"
+      },
+      "./brand": {
+        "types": "./dist/brand/app-brands.d.ts",
+        "default": "./dist/brand/app-brands.js"
+      },
+      "./brand/kind-icons": {
+        "types": "./dist/brand/kind-icons.d.ts",
+        "default": "./dist/brand/kind-icons.js"
+      },
+      "./favicons/core.svg": "./dist/brand/favicons/core.svg",
+      "./favicons/account.svg": "./dist/brand/favicons/account.svg",
+      "./favicons/contacts.svg": "./dist/brand/favicons/contacts.svg",
+      "./favicons/drive.svg": "./dist/brand/favicons/drive.svg",
+      "./favicons/calendar.svg": "./dist/brand/favicons/calendar.svg",
+      "./favicons/bridge.svg": "./dist/brand/favicons/bridge.svg",
+      "./favicons/office.svg": "./dist/brand/favicons/office.svg",
+      "./favicons/admin.svg": "./dist/brand/favicons/admin.svg"
+    }
+  }
+}

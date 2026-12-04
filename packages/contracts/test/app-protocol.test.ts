@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type AppManifest,
+  AppManifestSchema,
+  AppPathSchema,
+  appEndpoint,
+  appRedirectUri,
+  InvalidAppUrlError,
+  isLoopbackUrl,
+  isWithinAppUrl,
+  normalizeAppUrl,
+} from '../src/app-protocol.ts';
+import { noteType } from './support/note-type.ts';
+
+const manifest: AppManifest = {
+  id: 'notes',
+  name: 'Notes',
+  permissions: ['account:read', 'notes.note:read'],
+  url: 'http://localhost:4100',
+  types: [noteType],
+  provides: { 'notes.note': { operations: ['list', 'read', 'comment'] } },
+  jwks: {
+    keys: [{ kty: 'EC', crv: 'P-256', x: 'x', y: 'y', kid: 'key', alg: 'ES256', use: 'sig' }],
+  },
+};
+
+describe('normalizeAppUrl', () => {
+  it('keeps the origin and the base path, without trailing slash', () => {
+    expect(normalizeAppUrl(' https://Contacts.Example.com ')).toBe('https://contacts.example.com');
+    expect(normalizeAppUrl('http://localhost:4100/')).toBe('http://localhost:4100');
+    expect(normalizeAppUrl('https://example.com/apps/drive/')).toBe(
+      'https://example.com/apps/drive',
+    );
+  });
+
+  it.each([
+    'not a url',
+    'ftp://example.com',
+    'javascript:alert(1)',
+    'https://user:pass@example.com',
+    'https://example.com/apps?x=1',
+    'https://example.com/#y',
+    'https://example.com/Apps/Drive',
+    'https://example.com/apps/%20',
+  ])('rejects %s', (input) => {
+    expect(() => normalizeAppUrl(input)).toThrow(InvalidAppUrlError);
+  });
+});
+
+describe('protocol urls', () => {
+  it('derives the redirect uri from the convention', () => {
+    expect(appRedirectUri('http://localhost:4100')).toBe(
+      'http://localhost:4100/api/platform/callback',
+    );
+  });
+
+  it('keeps every endpoint on the app itself', () => {
+    expect(appEndpoint('http://localhost:4100', '/icons/document.svg')).toBe(
+      'http://localhost:4100/icons/document.svg',
+    );
+    expect(() => appEndpoint('http://localhost:4100', '//169.254.169.254/latest')).toThrow();
+    expect(() => appEndpoint('http://localhost:4100', 'https://example.com/x')).toThrow();
+  });
+
+  it('keeps every endpoint under the base path of an app living under one', () => {
+    const appUrl = 'https://example.com/apps/drive';
+    expect(appRedirectUri(appUrl)).toBe('https://example.com/apps/drive/api/platform/callback');
+    expect(appEndpoint(appUrl, '/icons/a.svg?locale=fr')).toBe(
+      'https://example.com/apps/drive/icons/a.svg?locale=fr',
+    );
+    expect(() => appEndpoint(appUrl, '/../../api/accounts')).toThrow();
+    expect(() => appEndpoint(appUrl, 'icons/a.svg')).toThrow();
+  });
+
+  it('tells whether a url lies within an app', () => {
+    const appUrl = 'https://example.com/apps/drive';
+    expect(isWithinAppUrl('https://example.com/apps/drive/files', appUrl)).toBe(true);
+    expect(isWithinAppUrl('https://example.com/apps/drive', appUrl)).toBe(true);
+    expect(isWithinAppUrl('https://example.com/apps/drivex', appUrl)).toBe(false);
+    expect(isWithinAppUrl('https://example.com/', appUrl)).toBe(false);
+    expect(isWithinAppUrl('https://example.com/anything', 'https://example.com')).toBe(true);
+  });
+
+  it('refuses app paths naming another host', () => {
+    expect(AppPathSchema.safeParse('/templates/document.docx').success).toBe(true);
+    expect(AppPathSchema.safeParse('//internal-host/x').success).toBe(false);
+  });
+
+  it('detects loopback urls', () => {
+    expect(isLoopbackUrl('http://localhost:4100')).toBe(true);
+    expect(isLoopbackUrl('http://127.0.0.1')).toBe(true);
+    expect(isLoopbackUrl('http://drive.localhost:8080')).toBe(true);
+    expect(isLoopbackUrl('http://example.com')).toBe(false);
+  });
+});
+
+describe('AppManifestSchema', () => {
+  it('accepts a valid manifest', () => {
+    expect(AppManifestSchema.parse(manifest)).toEqual(manifest);
+  });
+
+  it('rejects administration permissions', () => {
+    expect(
+      AppManifestSchema.safeParse({ ...manifest, permissions: ['admin:apps:write'] }).success,
+    ).toBe(false);
+  });
+
+  it('rejects unknown permissions and bad ids', () => {
+    expect(AppManifestSchema.safeParse({ ...manifest, permissions: ['admin:all'] }).success).toBe(
+      false,
+    );
+    expect(AppManifestSchema.safeParse({ ...manifest, id: 'Bad Id' }).success).toBe(false);
+  });
+
+  it('rejects permissions and provided types it does not declare', () => {
+    const valid = (change: Partial<AppManifest>) =>
+      AppManifestSchema.safeParse({ ...manifest, ...change }).success;
+    expect(valid({ permissions: ['drive.item:read'] })).toBe(false);
+    expect(valid({ permissions: ['notes.note:delete'] })).toBe(false);
+    expect(valid({ provides: { 'drive.item': { operations: ['list', 'read'] } } })).toBe(false);
+    expect(valid({ provides: { 'notes.note': { operations: ['list'] } } })).toBe(false);
+    expect(valid({ provides: { 'notes.note': { operations: ['list', 'read', 'delete'] } } })).toBe(
+      false,
+    );
+  });
+
+  it('refuses a private key, so none is ever published', () => {
+    const [key] = manifest.jwks.keys;
+    const withPrivateKey = { ...manifest, jwks: { keys: [{ ...key, d: 'secret' }] } };
+    expect(AppManifestSchema.safeParse(withPrivateKey).success).toBe(false);
+  });
+
+  it('refuses unknown fields', () => {
+    expect(AppManifestSchema.safeParse({ ...manifest, extra: true }).success).toBe(false);
+  });
+});

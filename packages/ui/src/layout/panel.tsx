@@ -1,0 +1,40 @@
+import type * as React from 'react';
+import { cn } from '../lib/cn.ts';
+
+/** The surface of a panel, shared by everything that sits on the canvas as one (the search bar). */
+export const PANEL_SURFACE_CLASS_NAME = 'rounded-2xl bg-panel';
+
+export interface PanelProps extends React.ComponentProps<'div'> {
+  /** Its content scrolls inside it; otherwise the content handles its own scrolling. */
+  scroll?: boolean;
+  /** Slides in from the right when it mounts, e.g. a detail opened beside a list. */
+  appear?: boolean;
+}
+
+/**
+ * A surface of the application frame: rounded, on the page canvas. `AppFrame` puts a page in one
+ * panel; a page with `layout="panels"` lays out its own, side by side (a list, then a detail).
+ * Floating elements of the page (a `Fab`) are placed against the panel, whatever its scroll.
+ */
+export function Panel({
+  scroll = false,
+  appear = false,
+  className,
+  children,
+  ...props
+}: PanelProps) {
+  return (
+    <div
+      data-slot="panel"
+      className={cn(
+        'relative min-h-0 min-w-0 overflow-hidden',
+        PANEL_SURFACE_CLASS_NAME,
+        appear && 'fade-in-0 slide-in-from-right-2 animate-in duration-200',
+        className,
+      )}
+      {...props}
+    >
+      {scroll ? <div className="h-full overflow-y-auto">{children}</div> : children}
+    </div>
+  );
+}

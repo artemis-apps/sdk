@@ -1,0 +1,257 @@
+import { Slot as SlotPrimitive } from 'radix-ui';
+import type * as React from 'react';
+import { Checkbox } from '../components/checkbox.tsx';
+import { DROP_TARGET_CLASS_NAME, type DropState } from '../components/drag-and-drop.tsx';
+import { Skeleton } from '../components/skeleton.tsx';
+import { cn } from '../lib/cn.ts';
+
+/**
+ * The list of entities, the same in every app (accounts, apps, events, contacts): one rounded row
+ * per entity, sitting on the panel itself (no box, no lines). It bleeds into the gutter by the
+ * rows' own padding, so a row's tint frames it while its text stays aligned with the page.
+ */
+export function RowList({ className, ...props }: React.ComponentProps<'ul'>) {
+  return (
+    <ul data-slot="row-list" className={cn('-mx-3 flex flex-col gap-px', className)} {...props} />
+  );
+}
+
+export type RowListProps = React.ComponentProps<'ul'>;
+
+export interface RowListItemProps extends React.ComponentProps<'li'> {
+  /** The entity open beside the list, or one of the entities picked for a common action. */
+  selected?: boolean;
+  /**
+   * The row is a drop target (`useDropTarget`), e.g. a folder: outlined while an item it accepts
+   * is dragged, tinted while that item is over it. Pass the hook's `ref` as the row's `ref`.
+   */
+  dropState?: DropState;
+  /** The entity is on its way elsewhere (cut, waiting to be pasted): faded. */
+  dimmed?: boolean;
+}
+
+/**
+ * One row, the same in every list: its content — a `RowColumns` (a row of information) or a
+ * `RowTarget` (a row that opens something) — then its `RowAction`, side by side. Tinted on hover
+ * and while its `EntityMenu` is open (wrap the item in the menu).
+ */
+export function RowListItem({
+  selected = false,
+  dropState,
+  dimmed = false,
+  className,
+  ...props
+}: RowListItemProps) {
+  return (
+    <li
+      data-slot="row-list-item"
+      data-selected={selected || undefined}
+      data-drop={dropState}
+      className={cn(
+        'group/row flex min-w-0 items-center transition-colors hover:bg-muted/60 data-[state=open]:bg-muted/60',
+        'rounded-lg data-selected:bg-accent data-selected:ring-1 data-selected:ring-border data-selected:ring-inset',
+        DROP_TARGET_CLASS_NAME,
+        dimmed && 'opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** The content of a row of information: columns side by side, stacked on small screens. */
+export function RowColumns({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="row-columns"
+      className={cn(
+        'flex min-w-0 flex-1 flex-col gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-6',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface RowCellProps extends React.ComponentProps<'div'> {
+  /**
+   * - `identity`: who or what the row is; one width on every row, so the next columns line up.
+   * - `fill`: takes the rest of the row.
+   */
+  size?: 'identity' | 'fill';
+}
+
+/** A column of a `RowColumns`. */
+export function RowCell({ size = 'fill', className, ...props }: RowCellProps) {
+  return (
+    <div
+      data-slot="row-cell"
+      className={cn(
+        'min-w-0',
+        size === 'identity' ? 'sm:w-72 sm:shrink-0' : 'flex flex-1 flex-col gap-2',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface RowTargetProps extends React.ComponentProps<'button'> {
+  /** Render the child element (a router `<Link>`, a `<button>`) as the whole row. */
+  asChild?: boolean;
+}
+
+/** A row that opens something: the row's content is the link or the button. */
+export function RowTarget({ asChild = false, className, ...props }: RowTargetProps) {
+  const Comp = asChild ? SlotPrimitive.Slot : 'button';
+  return (
+    <Comp
+      data-slot="row-target"
+      {...(asChild ? {} : { type: 'button' as const })}
+      className={cn(
+        'flex min-w-0 flex-1 items-center gap-3.5 px-3 py-2.5 text-left text-sm outline-none focus-ring',
+        // Being dragged (`useDragSource`): the row stays in place, faded.
+        'rounded-lg transition-opacity data-dragging:opacity-40',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface RowSelectProps {
+  /** Accessible name, e.g. "Select report.pdf". */
+  label: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  /** Some rows of the list are picked: every checkbox shows. */
+  selecting?: boolean;
+}
+
+/**
+ * Picks the row for a common action (move, delete...), before its content. It takes no room
+ * until rows are picked (a click, Ctrl/⌘ or Shift, a band, Space): then it shows on every row.
+ * Devices that can't hover always show it.
+ */
+export function RowSelect({ label, checked, onCheckedChange, selecting = false }: RowSelectProps) {
+  return (
+    <div
+      data-slot="row-select"
+      data-selecting={selecting || checked || undefined}
+      className="flex shrink-0 items-center pl-3 sm:hidden sm:data-selecting:flex"
+    >
+      <Checkbox
+        aria-label={label}
+        checked={checked}
+        onCheckedChange={(state) => onCheckedChange(state === true)}
+      />
+    </div>
+  );
+}
+
+/** A short value at the end of a `RowTarget`, e.g. a phone number. */
+export function RowMeta({ className, ...props }: React.ComponentProps<'span'>) {
+  return (
+    <span
+      data-slot="row-meta"
+      className={cn('ml-auto shrink-0 text-muted-foreground text-xs tabular-nums', className)}
+      {...props}
+    />
+  );
+}
+
+export interface RowListGroupProps {
+  /** Id of the heading, naming the group. */
+  headingId: string;
+  label: React.ReactNode;
+  /** How many rows the group holds, beside its label. */
+  count?: number;
+  /** The group's `RowList`. */
+  children: React.ReactNode;
+}
+
+/** A group of a long list (a letter, a company): its heading sticks while the group scrolls by. */
+export function RowListGroup({ headingId, label, count, children }: RowListGroupProps) {
+  return (
+    <section data-slot="row-list-group" aria-labelledby={headingId}>
+      <h3
+        id={headingId}
+        className="sticky top-0 z-10 flex items-baseline gap-2 bg-panel/95 py-1.5 font-medium text-muted-foreground text-xs backdrop-blur-sm"
+      >
+        <span className="text-foreground/80">{label}</span>
+        {count !== undefined && <span className="tabular-nums">{count}</span>}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The actions at the end of a row, beside its content (never inside its link or button): they
+ * take no room until the row is hovered or focused, or its menu is open (always shown on small
+ * screens). Hidden, they stay out of the tab order: focusing the row shows them, next in it.
+ */
+export function RowAction({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="row-action"
+      className={cn(
+        'flex shrink-0 items-center gap-1 pr-2 text-muted-foreground',
+        'sm:hidden sm:group-focus-within/row:flex sm:group-hover/row:flex sm:group-data-[state=open]/row:flex sm:group-has-data-[state=open]/row:flex',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface RowListSkeletonProps {
+  /** Read by screen readers, e.g. "Loading users". */
+  label: string;
+  rows?: number;
+  /** The shape of each row's picture: a person, or an app. */
+  media?: 'circle' | 'square';
+  /** Badges after the identity, as in rows listing permissions. */
+  badges?: number;
+}
+
+/** A row list while it loads. */
+export function RowListSkeleton({
+  label,
+  rows = 4,
+  media = 'circle',
+  badges = 0,
+}: RowListSkeletonProps) {
+  const keys = Array.from({ length: rows }, (_, index) => `row-${index}`);
+  const identity = (
+    <div className="flex min-w-0 flex-1 items-center gap-3.5">
+      <Skeleton
+        className={cn('size-10 shrink-0', media === 'circle' ? 'rounded-full' : 'rounded-xl')}
+      />
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton className="h-3.5 w-2/5" />
+        <Skeleton className="h-3 w-3/5" />
+      </div>
+    </div>
+  );
+  return (
+    <RowList role="status" aria-label={label}>
+      {keys.map((key) => (
+        <RowListItem key={key} aria-hidden className="hover:bg-transparent">
+          {badges > 0 ? (
+            <RowColumns>
+              <RowCell size="identity">{identity}</RowCell>
+              <RowCell className="flex-row gap-1.5">
+                {Array.from({ length: badges }, (_, index) => (
+                  <Skeleton key={`${key}-badge-${index}`} className="h-5 w-24 rounded-full" />
+                ))}
+              </RowCell>
+            </RowColumns>
+          ) : (
+            <div className="flex-1 px-3 py-2.5">{identity}</div>
+          )}
+        </RowListItem>
+      ))}
+    </RowList>
+  );
+}

@@ -1,0 +1,199 @@
+import { z } from 'zod';
+import { AppIdSchema } from './app-protocol.ts';
+import { WebUrlSchema } from './web-url.ts';
+
+/*
+ * The marketplace (docs/architecture/marketplace.md): administrators list the app repositories
+ * they trust; each describes its app in `APP_PACKAGE_FILE`, with the bundle to download. The core
+ * unpacks it, runs its server as a process of its own, serves it at `/apps/<id>`, and enrolls it.
+ */
+
+/** The file an app repository describes its app in, at its root (or the folder it names). */
+export const APP_PACKAGE_FILE = 'ismou-app.json';
+
+/**
+ * What the core gives the apps it runs, which their bundles count on: Node 26, and the native
+ * modules `better-sqlite3` and `sharp`, which a bundle leaves out (it can't ship binaries for every
+ * system). A package names the runtime it was built for; the core runs only its own.
+ */
+export const APP_RUNTIME = 1;
+
+/**
+ * The server of a bundle, from its root. A bundle is laid out like an app's folder in this
+ * repository (`api/dist/server.mjs`, `api/drizzle/`, `web/dist/`...), so the defaults of the
+ * app's configuration find everything without being told.
+ */
+export const APP_BUNDLE_SERVER = 'api/dist/server.mjs';
+
+/** Where the apps the core runs live, on its own host: `<core URL>/apps/<id>`. */
+export const INSTALLED_APPS_PATH = '/apps';
+
+/** The public URL of an app the core runs. */
+export function installedAppUrl(coreUrl: string, appId: string): string {
+  return `${new URL(coreUrl).origin}${INSTALLED_APPS_PATH}/${appId}`;
+}
+
+/** A relative path of the repository, from the package file's folder. */
+const RepositoryPathSchema = z
+  .string()
+  .max(300)
+  .regex(/^(?!\/)[A-Za-z0-9._/-]+$/, 'Expected a relative path')
+  .refine((path) => !path.split('/').includes('..'), 'Expected no `..`');
+
+/** The SHA-256 of a file, in lowercase hexadecimal. */
+export const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/, 'Expected a SHA-256 in hexadecimal');
+
+/**
+ * What an app repository says of its app (`APP_PACKAGE_FILE`): how it shows in the marketplace,
+ * and the bundle the core runs. Its server is an app of the platform (`@ismou-workspace/app-server`),
+ * configured by `PORT`, `PUBLIC_URL`, `CORE_URL` and `CORE_INTERNAL_URL`, which the core sets; it
+ * runs in its own data folder.
+ */
+export const AppPackageSchema = z.strictObject({
+  id: AppIdSchema,
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().max(280).optional(),
+  /** Shown to compare with what is installed; any text (`1.4.0`). */
+  version: z.string().trim().min(1).max(40),
+  /** The app's icon (SVG), a path of the repository. */
+  icon: RepositoryPathSchema.refine(
+    (path) => path.endsWith('.svg'),
+    'Expected an SVG file',
+  ).optional(),
+  /** The runtime the bundle was built for (`APP_RUNTIME`). */
+  runtime: z.number().int().positive(),
+  /** A `.tar.gz` of the app's built files (`APP_BUNDLE_SERVER` and what it reads). */
+  bundle: z.strictObject({
+    /** An https URL, or a path of the repository. */
+    url: z.union([WebUrlSchema, RepositoryPathSchema]),
+    /** The bundle is refused unless it has this hash. */
+    sha256: Sha256Schema,
+  }),
+});
+
+export type AppPackage = z.infer<typeof AppPackageSchema>;
+export type AppPackageInput = z.input<typeof AppPackageSchema>;
+
+export class InvalidRepositoryUrlError extends Error {
+  override readonly name = 'InvalidRepositoryUrlError';
+}
+
+/**
+ * Where a repository's files are read: a GitHub repository (`https://github.com/owner/repo`,
+ * its default branch) or one of its folders (`…/tree/<ref>/<folder>`) is read from
+ * `raw.githubusercontent.com`; any other http(s) URL is the folder holding the files itself.
+ */
+export function repositoryFilesUrl(repositoryUrl: string): string {
+  let url: URL;
+  try {
+    url = new URL(repositoryUrl.trim());
+  } catch {
+    throw new InvalidRepositoryUrlError('The repository URL is not a valid URL.');
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new InvalidRepositoryUrlError('The repository URL must use https.');
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new InvalidRepositoryUrlError('The repository URL must be a plain address.');
+  }
+  const segments = url.pathname.split('/').filter(Boolean);
+  if (url.hostname === 'github.com') {
+    const [owner, repository, tree, ref, ...folder] = segments;
+    if (!owner || !repository || (tree !== undefined && (tree !== 'tree' || !ref))) {
+      throw new InvalidRepositoryUrlError(
+        'Expected https://github.com/<owner>/<repository>[/tree/<branch>/<folder>].',
+      );
+    }
+    const name = repository.replace(/\.git$/, '');
+    return `https://raw.githubusercontent.com/${[owner, name, ref ?? 'HEAD', ...folder].join('/')}/`;
+  }
+  return `${url.origin}/${segments.length ? `${segments.join('/')}/` : ''}`;
+}
+
+/** A file of the repository (a path from the package file's folder), or an absolute URL as is. */
+export function repositoryFileUrl(repositoryUrl: string, path: string): string {
+  return new URL(path, repositoryFilesUrl(repositoryUrl)).href;
+}
+
+export const AppRepositoryInputSchema = z.object({ url: WebUrlSchema });
+export type AppRepositoryInput = z.input<typeof AppRepositoryInputSchema>;
+
+/** A repository as the marketplace lists it, with what it offers now. */
+export const AppRepositorySchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  addedAt: z.iso.datetime(),
+  /** Its app, or why it could not be read (or can't run here). */
+  listing: z.discriminatedUnion('status', [
+    z.object({
+      status: z.literal('available'),
+      package: AppPackageSchema,
+      /** The icon, read from the repository. */
+      iconUrl: z.string().nullable(),
+    }),
+    z.object({ status: z.literal('unavailable'), reason: z.string() }),
+  ]),
+});
+
+export type AppRepository = z.infer<typeof AppRepositorySchema>;
+
+export const AppRepositoryListSchema = z.object({ repositories: z.array(AppRepositorySchema) });
+export type AppRepositoryList = z.infer<typeof AppRepositoryListSchema>;
+
+/**
+ * Where an installed app stands: its bundle being downloaded (`installing`), its server starting
+ * or answering, stopped (being updated, or uninstalled), or failed (it can't be downloaded, or
+ * its server keeps exiting).
+ */
+export const INSTALLATION_STATES = [
+  'installing',
+  'starting',
+  'running',
+  'stopped',
+  'failed',
+] as const;
+export const InstallationStateSchema = z.enum(INSTALLATION_STATES);
+export type InstallationState = z.infer<typeof InstallationStateSchema>;
+
+/** An app the core runs. */
+export const InstallationSchema = z.object({
+  appId: AppIdSchema,
+  repositoryId: z.string().nullable(),
+  name: z.string(),
+  version: z.string(),
+  url: z.string(),
+  state: InstallationStateSchema,
+  /** Why it failed, when it did. */
+  error: z.string().nullable(),
+  /** Whether the app is enrolled: the core enrolls it once it runs, unless revoked since. */
+  enrolled: z.boolean(),
+  installedAt: z.iso.datetime(),
+});
+
+export type Installation = z.infer<typeof InstallationSchema>;
+
+export const InstallationListSchema = z.object({ installations: z.array(InstallationSchema) });
+export type InstallationList = z.infer<typeof InstallationListSchema>;
+
+export const InstallationRequestSchema = z.object({ repositoryId: z.string().min(1) });
+export type InstallationRequest = z.infer<typeof InstallationRequestSchema>;
+
+export const UninstallQuerySchema = z.object({
+  /** Also delete the app's data folder and its files on the core: nothing of it stays. */
+  deleteData: z.stringbool().default(false),
+});
+
+/** The core's marketplace API (administrators). */
+export const MARKETPLACE_API_PATHS = {
+  /** GET → `AppRepositoryList`; POST `AppRepositoryInput` → `AppRepository`. */
+  repositories: '/api/marketplace/repositories',
+  /** DELETE → 204. */
+  repository: '/api/marketplace/repositories/:repositoryId',
+  /** GET → `InstallationList`; POST `InstallationRequest` → `Installation` (202). */
+  installations: '/api/marketplace/installations',
+  /**
+   * PUT → `Installation` (202): runs the repository's current version, or starts the installed
+   * one again; DELETE `?deleteData` → 204.
+   */
+  installation: '/api/marketplace/installations/:appId',
+} as const;
