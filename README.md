@@ -34,3 +34,7 @@ git commit -am "Release 0.2.0" && git tag v0.2.0 && git push && git push --tags
 ```
 
 The tag's workflow (`.github/workflows/release.yml`) checks, builds and publishes every package with npm trusted publishing.
+
+## License
+
+[MIT](LICENSE)

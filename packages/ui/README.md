@@ -16,3 +16,7 @@ pnpm add @ismou-workspace/ui
 
 - [The platform's documentation](https://github.com/ismou-workspace/sdk/tree/main/docs): architecture, conventions, design system.
 - [Source](https://github.com/ismou-workspace/sdk/tree/main/packages/ui)
+
+## License
+
+[MIT](LICENSE)

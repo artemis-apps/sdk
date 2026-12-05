@@ -14,3 +14,7 @@ pnpm add @ismou-workspace/app-react
 
 - [The platform's documentation](https://github.com/ismou-workspace/sdk/tree/main/docs): architecture, conventions, design system.
 - [Source](https://github.com/ismou-workspace/sdk/tree/main/packages/app-react)
+
+## License
+
+[MIT](LICENSE)

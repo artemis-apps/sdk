@@ -14,3 +14,7 @@ pnpm add @ismou-workspace/web-kit
 
 - [The platform's documentation](https://github.com/ismou-workspace/sdk/tree/main/docs): architecture, conventions, design system.
 - [Source](https://github.com/ismou-workspace/sdk/tree/main/packages/web-kit)
+
+## License
+
+[MIT](LICENSE)

@@ -14,3 +14,7 @@ pnpm add --save-dev @ismou-workspace/test-kit
 
 - [The platform's documentation](https://github.com/ismou-workspace/sdk/tree/main/docs): architecture, conventions, design system.
 - [Source](https://github.com/ismou-workspace/sdk/tree/main/packages/test-kit)
+
+## License
+
+[MIT](LICENSE)

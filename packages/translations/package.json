@@ -2,6 +2,7 @@
   "name": "@ismou-workspace/translations",
   "version": "0.1.2",
   "description": "The texts shared by Ismou's web clients, in English and French.",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {

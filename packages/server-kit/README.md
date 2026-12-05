@@ -14,3 +14,7 @@ pnpm add @ismou-workspace/server-kit
 
 - [The platform's documentation](https://github.com/ismou-workspace/sdk/tree/main/docs): architecture, conventions, design system.
 - [Source](https://github.com/ismou-workspace/sdk/tree/main/packages/server-kit)
+
+## License
+
+[MIT](LICENSE)

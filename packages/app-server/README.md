@@ -14,3 +14,7 @@ pnpm add @ismou-workspace/app-server
 
 - [The platform's documentation](https://github.com/ismou-workspace/sdk/tree/main/docs): architecture, conventions, design system.
 - [Source](https://github.com/ismou-workspace/sdk/tree/main/packages/app-server)
+
+## License
+
+[MIT](LICENSE)
