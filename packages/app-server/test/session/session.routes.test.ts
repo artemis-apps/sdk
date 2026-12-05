@@ -135,10 +135,7 @@ describe('back-channel logout', () => {
     const cookie = platform.signIn({ sid: 'core-session-1' });
 
     expect((await logOut(platform, 'not-a-jwt')).status).toBe(401);
-    const event = await platform.core.securityEvent(
-      'urn:ismou:event:app-revoked',
-      testManifest.id,
-    );
+    const event = await platform.core.securityEvent('urn:ismou:event:app-revoked', testManifest.id);
     expect((await logOut(platform, event)).status).toBe(400);
     expect(await sessionOf(platform, cookie)).toBe('authenticated');
   });

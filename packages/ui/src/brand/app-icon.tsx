@@ -24,7 +24,7 @@ export type AppIconSize = NonNullable<VariantProps<typeof appIconVariants>['size
 export interface AppIconProps
   extends Omit<React.ComponentProps<'img'>, 'children' | 'src' | 'alt'>,
     VariantProps<typeof appIconVariants> {
-  /** Which app's mark to draw (core blue, account orange, contacts green, drive blue, calendar cyan, bridge violet, office yellow, admin red). */
+  /** Which app's mark to draw (core blue, account orange, contacts green, drive blue, calendar cyan, admin red; office and google show their product's logo). */
   brand: AppBrand;
   /** Accessible name, e.g. the app name. Omit when the name is printed next to the icon. */
   label?: string;
@@ -91,9 +91,9 @@ export function ContactsAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="contacts" {...props} />;
 }
 
-/** The logo of a bridge to an outside service (the Google bridge): a violet grain bridge. */
-export function BridgeAppIcon(props: BrandAppIconProps) {
-  return <AppIcon brand="bridge" {...props} />;
+/** The Google bridge's logo: Google's own "G". */
+export function GoogleAppIcon(props: BrandAppIconProps) {
+  return <AppIcon brand="google" {...props} />;
 }
 
 /** The administration logo: a red grain cog. */

@@ -6,13 +6,13 @@ An account's access token lasts minutes and ends with its session. Some work out
 
 - **Token exchange** (OAuth 2.0 Token Exchange, RFC 8693), at the core's token endpoint, the app authenticating as always (`private_key_jwt`):
 
-  | Parameter                                     | Value                                                                        |
-  | --------------------------------------------- | ---------------------------------------------------------------------------- |
-  | `grant_type`                                  | `ENTITY_GRANT.grantType` (`urn:ietf:params:oauth:grant-type:token-exchange`) |
-  | `subject_token`                               | an account's access token the app holds (issued to that same app)            |
-  | `subject_token_type`, `requested_token_type`  | `ENTITY_GRANT.tokenType` (an access token)                                   |
-  | `scope`                                       | type permissions of the entity's type, all within the subject token's        |
-  | `ismou_entity` (`ENTITY_GRANT.entityParam`) | the entity and its share, as JSON (`EntityGrantTarget`)                      |
+  | Parameter                                    | Value                                                                        |
+  | -------------------------------------------- | ---------------------------------------------------------------------------- |
+  | `grant_type`                                 | `ENTITY_GRANT.grantType` (`urn:ietf:params:oauth:grant-type:token-exchange`) |
+  | `subject_token`                              | an account's access token the app holds (issued to that same app)            |
+  | `subject_token_type`, `requested_token_type` | `ENTITY_GRANT.tokenType` (an access token)                                   |
+  | `scope`                                      | type permissions of the entity's type, all within the subject token's        |
+  | `ismou_entity` (`ENTITY_GRANT.entityParam`)  | the entity and its share, as JSON (`EntityGrantTarget`)                      |
 
   The core checks the subject token (valid, issued to this app, itself no grant), the scope (within it), and that the account reaches the entity with every permission asked **now**, as its owner or through the share `via` names. It answers an access token (`issued_token_type` an access token, `expires_in`, `scope`). Refusals: `invalid_request` for the subject token, `invalid_scope` for the scope, `invalid_target` for the entity.
 - **A server action**: the core makes one for the handling app it calls (see [Actions and handlers](actions-and-handlers.md)).

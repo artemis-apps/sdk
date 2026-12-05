@@ -1,22 +1,26 @@
 /** The palette of styles.css. An app's primary is one of them (`data-primary`). */
 export type PaletteColor = 'blue' | 'cyan' | 'green' | 'violet' | 'yellow' | 'orange' | 'red';
 
-/** The apps that have a brand mark (icon + favicon). */
-export type AppBrand =
-  | 'core'
-  | 'account'
-  | 'contacts'
-  | 'drive'
-  | 'calendar'
-  | 'bridge'
-  | 'office'
-  | 'admin';
+/** The apps whose mark is a glyph of ours, painted in their primary's grain texture. */
+export type GlyphAppBrand = 'core' | 'account' | 'contacts' | 'drive' | 'calendar' | 'admin';
 
-export interface AppBrandDefinition {
+/**
+ * The apps whose mark is an outside product's own logo, as that product draws it: Office (the
+ * ONLYOFFICE editors it embeds) and the Google bridge (Google).
+ */
+export type LogoAppBrand = 'office' | 'google';
+
+/** The apps that have a brand mark (icon + favicon). */
+export type AppBrand = GlyphAppBrand | LogoAppBrand;
+
+interface AppBrandBase {
   /** Name of the mark, used as the favicon's title. */
   title: string;
-  /** The app's primary colour: its icon and favicon are painted with it. */
+  /** The app's primary colour: its accent, and the paint of a glyph mark. */
   primary: PaletteColor;
+}
+
+export interface GlyphBrandDefinition extends AppBrandBase {
   /**
    * The glyph as SVG markup on a 24px grid, drawn in white: it is used as a mask, so the painted
    * grain shows only where the glyph is.
@@ -28,6 +32,13 @@ export interface AppBrandDefinition {
    */
   inlay?: string;
 }
+
+export interface LogoBrandDefinition extends AppBrandBase {
+  /** The product's logo, untouched: its SVG markup and the square `viewBox` it is drawn on. */
+  logo: { viewBox: string; markup: string };
+}
+
+export type AppBrandDefinition = GlyphBrandDefinition | LogoBrandDefinition;
 
 /**
  * The core's mark: a capital A without its crossbar (a Λ), legs 4.5 units thick. Every corner
@@ -71,22 +82,26 @@ const CALENDAR_GLYPH =
   '<rect fill="#fff" x="14.75" y="1.75" width="2.5" height="5.5" rx="1.25"/>';
 
 /**
- * The bridge mark (the Google bridge, an app linking an outside service): a deck on an arch,
- * its two towers above, every corner rounded like the other glyphs.
+ * The ONLYOFFICE logo (Office embeds its editors): three stacked layers, blue, green, orange.
+ * From selfhst/icons (`svg/onlyoffice.svg`).
  */
-const BRIDGE_GLYPH =
-  '<rect fill="#fff" x="2.5" y="8.5" width="19" height="3" rx="1.25"/>' +
-  '<path fill="#fff" d="M3.75 11.5L20.25 11.5L20.25 19.75Q20.25 21 19 21L17.75 21Q16.5 21 16.5 19.75L16.5 18A4.5 4.5 0 0 0 7.5 18L7.5 19.75Q7.5 21 6.25 21L5 21Q3.75 21 3.75 19.75Z"/>' +
-  '<rect fill="#fff" x="5" y="3" width="2.5" height="6" rx="1.25"/>' +
-  '<rect fill="#fff" x="16.5" y="3" width="2.5" height="6" rx="1.25"/>';
+const ONLYOFFICE_LOGO =
+  '<path d="M224 486.5 13.5 389.2c-17.9-8.5-17.9-21.6 0-29.4l73.3-34 136.5 63.3c17.9 8.5 46.8 8.5 64 0l136.5-63.3 73.3 34c17.9 8.5 17.9 21.6 0 29.4l-210.6 97.3c-16.5 7.7-45.3 7.7-62.5 0" style="fill-rule:evenodd;clip-rule:evenodd;fill:#ff6f3d"/>' +
+  '<path d="M224 366.8 13.5 269.4c-17.9-8.5-17.9-21.6 0-29.4l71.7-33.2L224 271c17.9 8.5 46.8 8.5 64 0l138.8-64.1 71.8 33.2c17.9 8.5 17.9 21.6 0 29.4L288 366.8c-18 8.5-46.8 8.5-64 0" style="fill-rule:evenodd;clip-rule:evenodd;fill:#95c038"/>' +
+  '<path d="M224 250.1 13.5 152.8c-17.9-8.5-17.9-21.6 0-29.4L224 26.1c17.9-8.5 46.8-8.5 64 0l210.6 97.3c17.9 8.5 17.9 21.6 0 29.4L288 250.1c-18 7.7-46.8 7.7-64 0" style="fill-rule:evenodd;clip-rule:evenodd;fill:#5dc0e8"/>';
 
 /**
- * The office mark (the editor of documents, spreadsheets and presentations): a page, three lines
- * of text cut out of it (even-odd), its top corner notched and folded down into the notch.
+ * The Google "G" (the Google bridge), its four colours blended into one another.
+ * From selfhst/icons (`svg/google.svg`).
  */
-const OFFICE_GLYPH =
-  '<path fill="#fff" fill-rule="evenodd" d="M6.5 2.5L12.25 2.5Q13.25 2.5 13.25 3.5L13.25 7.25Q13.25 8.75 14.75 8.75L18.5 8.75Q19.5 8.75 19.5 9.75L19.5 19.5Q19.5 21.5 17.5 21.5L6.5 21.5Q4.5 21.5 4.5 19.5L4.5 4.5Q4.5 2.5 6.5 2.5ZM8 11.75L16 11.75Q16.75 11.75 16.75 12.5Q16.75 13.25 16 13.25L8 13.25Q7.25 13.25 7.25 12.5Q7.25 11.75 8 11.75ZM8 15L16 15Q16.75 15 16.75 15.75Q16.75 16.5 16 16.5L8 16.5Q7.25 16.5 7.25 15.75Q7.25 15 8 15ZM8 18.25L12.5 18.25Q13.25 18.25 13.25 19Q13.25 19.75 12.5 19.75L8 19.75Q7.25 19.75 7.25 19Q7.25 18.25 8 18.25Z"/>' +
-  '<path fill="#fff" d="M14.75 2.9L19.1 7.25L15.5 7.25Q14.75 7.25 14.75 6.5Z"/>';
+const GOOGLE_LOGO =
+  '<path d="M502.2 209.5H261.1v99.1h137.8c-6.1 31.9-24.2 58.9-51.4 77-22.8 15.4-51.9 24.7-86.3 24.7-66.6 0-123.1-44.9-143.4-105.4h-.3l.3-.2c-5.1-15.4-8.1-31.7-8.1-48.6s3-33.3 8.1-48.6C138 147 194.6 102.1 261.2 102.1c37.7 0 71.2 13 98 38.2L432.5 67C388 25.4 330.2 0 261.1 0 161 0 74.7 57.5 32.6 141.3 15.1 175.7 5.1 214.6 5.1 256s10 80.3 27.5 114.7v.2C74.7 454.5 161 512 261.1 512c69.1 0 127.1-22.8 169.4-61.9 48.4-44.7 76.3-110.3 76.3-188.3.1-18.1-1.5-35.6-4.6-52.3" style="fill:#fc4c53"/>' +
+  '<radialGradient id="google-yellow" cx="91.998" cy="254.653" r="224.709" gradientTransform="matrix(.8032 0 0 -1.0842 -7.184 568.69)" gradientUnits="userSpaceOnUse"><stop offset=".368" style="stop-color:#ffcf09"/><stop offset=".718" style="stop-color:#ffcf09;stop-opacity:.7"/><stop offset="1" style="stop-color:#ffcf09;stop-opacity:0"/></radialGradient>' +
+  '<path d="M117.8 304.9h-.3l.3-.2c-5.1-15.4-8.1-31.7-8.1-48.6 0-17 3-33.3 8.1-48.6 12.8-38.3 40.2-70.2 75.3-88.6C169 86.9 138.3 64 104 54.2c-29.7 23.3-54.3 52.9-71.5 87C15.1 175.7 5.1 214.6 5.1 256s10 80.3 27.5 114.7v.2c28.3 56 76.5 100.3 135.3 123.4 24.6-22.5 44.7-53 58.6-88.7-50.9-12.4-92.1-51.1-108.7-100.7" style="fill:url(#google-yellow)"/>' +
+  '<radialGradient id="google-green" cx="188.9" cy="-30.673" r="276.436" gradientTransform="matrix(1.317 -.1645 -.1248 -.9995 90.861 507.496)" gradientUnits="userSpaceOnUse"><stop offset=".383" style="stop-color:#34a853"/><stop offset=".706" style="stop-color:#34a853;stop-opacity:.7"/><stop offset="1" style="stop-color:#34a853;stop-opacity:0"/></radialGradient>' +
+  '<path d="M34.5 374.4C77.2 456.1 162.4 512 261.1 512c69.1 0 127.1-22.8 169.4-61.9 48.4-44.7 76.3-110.3 76.3-188.3 0-4.5-.4-8.7-.6-13.1-59-19.4-126.6-26.7-197.2-17.9-16.4 2-32.2 5.1-47.8 8.7v69.1H399c-6.1 31.9-24.2 58.9-51.4 77-22.8 15.4-51.9 24.7-86.3 24.7-66.6 0-123.1-44.9-143.4-105.4h-.3l.3-.2c-.5-1.5-.7-3.1-1.2-4.6-32.5 21.3-60.2 46.5-82.2 74.3" style="fill:url(#google-green)"/>' +
+  '<linearGradient id="google-blue" x1="521.402" x2="255.847" y1="398.065" y2="71.945" gradientTransform="matrix(1 0 0 -1 0 514)" gradientUnits="userSpaceOnUse"><stop offset=".671" style="stop-color:#4285f4"/><stop offset=".885" style="stop-color:#4285f4;stop-opacity:0"/></linearGradient>' +
+  '<path d="M430.5 450.1c48.4-44.7 76.3-110.3 76.3-188.3 0-18.2-1.6-35.6-4.7-52.4h-241v99.1h137.8c-6.1 31.9-24.2 58.9-51.4 77-16.4 11-36.1 18.8-58.6 22.3l85.7 79.7c20.8-9.7 39.6-22.3 55.9-37.4" style="fill:url(#google-blue)"/>';
 
 /**
  * The administration mark: an eight-tooth cog with a round hub hole (even-odd), teeth rounded
@@ -95,7 +110,9 @@ const OFFICE_GLYPH =
 const ADMIN_GLYPH =
   '<path fill="#fff" fill-rule="evenodd" d="M9.7 4.75Q10.35 4.48 10.4 3.78L10.5 2.5Q10.55 1.8 11.25 1.8L12.75 1.8Q13.45 1.8 13.5 2.5L13.6 3.78Q13.65 4.48 14.3 4.75A7.7 7.7 0 0 1 15.5 5.25Q16.15 5.51 16.68 5.06L17.65 4.22Q18.18 3.76 18.68 4.26L19.74 5.32Q20.24 5.82 19.78 6.35L18.94 7.32Q18.49 7.85 18.75 8.5A7.7 7.7 0 0 1 19.25 9.7Q19.52 10.35 20.22 10.4L21.5 10.5Q22.2 10.55 22.2 11.25L22.2 12.75Q22.2 13.45 21.5 13.5L20.22 13.6Q19.52 13.65 19.25 14.3A7.7 7.7 0 0 1 18.75 15.5Q18.49 16.15 18.94 16.68L19.78 17.65Q20.24 18.18 19.74 18.68L18.68 19.74Q18.18 20.24 17.65 19.78L16.68 18.94Q16.15 18.49 15.5 18.75A7.7 7.7 0 0 1 14.3 19.25Q13.65 19.52 13.6 20.22L13.5 21.5Q13.45 22.2 12.75 22.2L11.25 22.2Q10.55 22.2 10.5 21.5L10.4 20.22Q10.35 19.52 9.7 19.25A7.7 7.7 0 0 1 8.5 18.75Q7.85 18.49 7.32 18.94L6.35 19.78Q5.82 20.24 5.32 19.74L4.26 18.68Q3.76 18.18 4.22 17.65L5.06 16.68Q5.51 16.15 5.25 15.5A7.7 7.7 0 0 1 4.75 14.3Q4.48 13.65 3.78 13.6L2.5 13.5Q1.8 13.45 1.8 12.75L1.8 11.25Q1.8 10.55 2.5 10.5L3.78 10.4Q4.48 10.35 4.75 9.7A7.7 7.7 0 0 1 5.25 8.5Q5.51 7.85 5.06 7.32L4.22 6.35Q3.76 5.82 4.26 5.32L5.32 4.26Q5.82 3.76 6.35 4.22L7.32 5.06Q7.85 5.51 8.5 5.25A7.7 7.7 0 0 1 9.7 4.75ZM15.2 12A3.2 3.2 0 1 0 8.8 12A3.2 3.2 0 1 0 15.2 12Z"/>';
 
-export const APP_BRANDS: Readonly<Record<AppBrand, AppBrandDefinition>> = {
+export const APP_BRANDS: Readonly<
+  Record<GlyphAppBrand, GlyphBrandDefinition> & Record<LogoAppBrand, LogoBrandDefinition>
+> = {
   core: { title: 'Ismou', primary: 'blue', glyph: CORE_GLYPH },
   account: { title: 'Account', primary: 'orange', glyph: ACCOUNT_GLYPH },
   contacts: { title: 'Contacts', primary: 'green', glyph: CONTACT_GLYPH },
@@ -106,8 +123,16 @@ export const APP_BRANDS: Readonly<Record<AppBrand, AppBrandDefinition>> = {
     glyph: CALENDAR_GLYPH,
     inlay: `<path fill="#fff" d="${CALENDAR_DAYS}"/>`,
   },
-  bridge: { title: 'Bridge', primary: 'violet', glyph: BRIDGE_GLYPH },
-  office: { title: 'Office', primary: 'yellow', glyph: OFFICE_GLYPH },
+  google: {
+    title: 'Google',
+    primary: 'violet',
+    logo: { viewBox: '0 0 512 512', markup: GOOGLE_LOGO },
+  },
+  office: {
+    title: 'Office',
+    primary: 'yellow',
+    logo: { viewBox: '0 0 512 512', markup: ONLYOFFICE_LOGO },
+  },
   admin: { title: 'Administration', primary: 'red', glyph: ADMIN_GLYPH },
 };
 
@@ -126,19 +151,27 @@ export const PALETTE_TEXTURE_HEX: Readonly<Record<PaletteColor, { light: string;
     red: { light: '#de3c37', dark: '#bb081a' },
   };
 
-/** The glyph as a standalone 24px SVG document (white on transparent), for CSS masks. */
-export function appGlyphSvg(brand: AppBrand): string {
+/**
+ * The glyph as a standalone 24px SVG document (white on transparent), for CSS masks. A logo
+ * brand has none: a product's logo is never recoloured.
+ */
+export function appGlyphSvg(brand: GlyphAppBrand): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${APP_BRANDS[brand].glyph}</svg>`;
 }
 
 /**
- * The app's favicon: the glyph in the primary texture (its primary's light gradient under a film
- * grain). The
- * grain is coarse and quiet (one octave, low opacity) so it reads as texture at 32px and
- * vanishes into a clean silhouette at 16px instead of turning into noise.
+ * The app's favicon. A glyph brand: the glyph in the primary texture (its primary's light
+ * gradient under a film grain); the grain is coarse and quiet (one octave, low opacity) so it
+ * reads as texture at 32px and vanishes into a clean silhouette at 16px instead of turning into
+ * noise. A logo brand: the product's logo, as it draws it.
  */
 export function appFaviconSvg(brand: AppBrand): string {
-  const { title, primary, glyph } = APP_BRANDS[brand];
+  const definition: AppBrandDefinition = APP_BRANDS[brand];
+  if ('logo' in definition) {
+    const { title, logo } = definition;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${logo.viewBox}" width="64" height="64"><title>${title}</title>${logo.markup}</svg>`;
+  }
+  const { title, primary, glyph, inlay } = definition;
   const { light, dark } = PALETTE_TEXTURE_HEX[primary];
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64">',
@@ -157,7 +190,7 @@ export function appFaviconSvg(brand: AppBrand): string {
     '<rect width="24" height="24" fill="url(#fill)"/>',
     '<rect width="24" height="24" filter="url(#grain)" opacity="0.45" style="mix-blend-mode:overlay"/>',
     '</g>',
-    APP_BRANDS[brand].inlay ?? '',
+    inlay ?? '',
     '</svg>',
   ].join('');
 }

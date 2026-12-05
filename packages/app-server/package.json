@@ -1,6 +1,7 @@
 {
   "name": "@ismou-workspace/app-server",
   "version": "0.1.1",
+  "description": "What makes a server an app of Ismou: enrollment, sign-in, the relay to the core, providers of entities.",
   "type": "module",
   "sideEffects": false,
   "exports": {

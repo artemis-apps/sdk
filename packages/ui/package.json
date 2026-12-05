@@ -1,6 +1,7 @@
 {
   "name": "@ismou-workspace/ui",
   "version": "0.1.1",
+  "description": "Ismou's design system: React components, styles, app and file icons, and the Vite plugins of the web clients.",
   "type": "module",
   "sideEffects": [
     "**/*.css",
@@ -18,7 +19,7 @@
     "./favicons/contacts.svg": "./src/brand/favicons/contacts.svg",
     "./favicons/drive.svg": "./src/brand/favicons/drive.svg",
     "./favicons/calendar.svg": "./src/brand/favicons/calendar.svg",
-    "./favicons/bridge.svg": "./src/brand/favicons/bridge.svg",
+    "./favicons/google.svg": "./src/brand/favicons/google.svg",
     "./favicons/office.svg": "./src/brand/favicons/office.svg",
     "./favicons/admin.svg": "./src/brand/favicons/admin.svg"
   },
@@ -108,7 +109,7 @@
       "./favicons/contacts.svg": "./dist/brand/favicons/contacts.svg",
       "./favicons/drive.svg": "./dist/brand/favicons/drive.svg",
       "./favicons/calendar.svg": "./dist/brand/favicons/calendar.svg",
-      "./favicons/bridge.svg": "./dist/brand/favicons/bridge.svg",
+      "./favicons/google.svg": "./dist/brand/favicons/google.svg",
       "./favicons/office.svg": "./dist/brand/favicons/office.svg",
       "./favicons/admin.svg": "./dist/brand/favicons/admin.svg"
     }

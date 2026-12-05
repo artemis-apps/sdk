@@ -4,7 +4,7 @@ Ismou installs like one web app (one container, one port, one volume), and its a
 
 ```
  browser ─▶ TLS proxy (Caddy, Coolify…) ─▶ Ismou :8080 ─┬─▶ the core's pages and API
-                                                          └─▶ /apps/<id>/… ─▶ the app's server (127.0.0.1:<port>)
+                                                        └─▶ /apps/<id>/… ─▶ the app's server (127.0.0.1:<port>)
  an app elsewhere ◀── the same protocol ──▶ the core
 ```
 

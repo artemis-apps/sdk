@@ -1,4 +1,3 @@
-import { useSharedMessages } from '@ismou-workspace/translations/react';
 import {
   closestCenter,
   DndContext,
@@ -17,6 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { DotsSixVerticalIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { cn } from '../lib/cn.ts';

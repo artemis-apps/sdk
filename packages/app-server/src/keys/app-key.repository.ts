@@ -1,5 +1,9 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
-import { APP_KEY_ALGORITHM, type AppPublicKey, AppPublicKeySchema } from '@ismou-workspace/contracts';
+import {
+  APP_KEY_ALGORITHM,
+  type AppPublicKey,
+  AppPublicKeySchema,
+} from '@ismou-workspace/contracts';
 import { importJWK, type JWK } from 'jose';
 import type { PlatformDatabase } from '../platform.tables.ts';
 import { appKeys } from './app-key.entity.ts';

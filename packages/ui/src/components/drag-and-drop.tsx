@@ -1,5 +1,3 @@
-import type { SharedMessages } from '@ismou-workspace/translations';
-import { useSharedMessages } from '@ismou-workspace/translations/react';
 import {
   type Announcements,
   DndContext,
@@ -16,6 +14,8 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
+import type { SharedMessages } from '@ismou-workspace/translations';
+import { useSharedMessages } from '@ismou-workspace/translations/react';
 import * as React from 'react';
 
 /** What is being dragged: an entity, described well enough to show and announce it. */

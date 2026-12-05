@@ -1,6 +1,7 @@
 {
   "name": "@ismou-workspace/tsconfig",
   "version": "0.1.1",
+  "description": "The TypeScript configurations of Ismou: base.json, node.json, react.json.",
   "files": [
     "*.json"
   ],

@@ -4,6 +4,10 @@ export {
   type AppBrandDefinition,
   appFaviconSvg,
   appGlyphSvg,
+  type GlyphAppBrand,
+  type GlyphBrandDefinition,
+  type LogoAppBrand,
+  type LogoBrandDefinition,
   PALETTE_TEXTURE_HEX,
   type PaletteColor,
 } from './brand/app-brands.ts';
@@ -15,11 +19,11 @@ export {
   type AppIconSize,
   appIconVariants,
   type BrandAppIconProps,
-  BridgeAppIcon,
   CalendarAppIcon,
   ContactsAppIcon,
   CoreAppIcon,
   DriveAppIcon,
+  GoogleAppIcon,
 } from './brand/app-icon.tsx';
 export { AppLogo, type AppLogoProps } from './brand/app-logo.tsx';
 export { GrainSurface, type GrainSurfaceProps } from './brand/grain-surface.tsx';

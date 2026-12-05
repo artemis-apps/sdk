@@ -1,6 +1,7 @@
 {
   "name": "@ismou-workspace/app-react",
   "version": "0.1.1",
+  "description": "What makes a web client an app of Ismou: session, sign-in, entities, sharing, the app launcher and account menu.",
   "type": "module",
   "sideEffects": false,
   "exports": {

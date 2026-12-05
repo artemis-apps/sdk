@@ -2,17 +2,17 @@
 
 The packages every part of [Ismou](https://github.com/ismou-workspace) is built with, published on npm under `@ismou-workspace/*`, and the platform's documentation ([`docs/`](docs/README.md)).
 
-| Package                      | For                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `@ismou-workspace/contracts`    | The platform's language: accounts, permissions, entity types, protocol paths and payloads.             |
-| `@ismou-workspace/app-server`   | What makes a server an app of the platform: enrollment, sign-in, the relay, providers.                 |
-| `@ismou-workspace/app-react`    | What makes a web client an app of the platform: session, sign-in, entities, sharing.                   |
-| `@ismou-workspace/ui`           | The design system.                                                                                     |
-| `@ismou-workspace/translations` | Texts shared by the web clients, in English and French.                                                |
+| Package                         | For                                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@ismou-workspace/contracts`    | The platform's language: accounts, permissions, entity types, protocol paths and payloads.         |
+| `@ismou-workspace/app-server`   | What makes a server an app of the platform: enrollment, sign-in, the relay, providers.             |
+| `@ismou-workspace/app-react`    | What makes a web client an app of the platform: session, sign-in, entities, sharing.               |
+| `@ismou-workspace/ui`           | The design system.                                                                                 |
+| `@ismou-workspace/translations` | Texts shared by the web clients, in English and French.                                            |
 | `@ismou-workspace/server-kit`   | Node plumbing: SQLite, errors, validation, cookies, logs, `ismou-bundle-server`, `ismou-pack-app`. |
-| `@ismou-workspace/web-kit`      | Browser plumbing: typed fetch, query client.                                                           |
-| `@ismou-workspace/test-kit`     | Test helpers: servers on ephemeral ports, a cookie-jar browser.                                        |
-| `@ismou-workspace/tsconfig`     | The TypeScript configurations.                                                                         |
+| `@ismou-workspace/web-kit`      | Browser plumbing: typed fetch, query client.                                                       |
+| `@ismou-workspace/test-kit`     | Test helpers: servers on ephemeral ports, a cookie-jar browser.                                    |
+| `@ismou-workspace/tsconfig`     | The TypeScript configurations.                                                                     |
 
 ## Develop
 
