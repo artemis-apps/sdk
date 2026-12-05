@@ -103,6 +103,16 @@ export const CORE_API_PATHS = {
    * (the app switcher included).
    */
   appOrder: '/api/apps/order',
+  /**
+   * GET → `EnrolledNativeClientList` (`admin:apps:read`); POST `NativeClientEnrollment` →
+   * `EnrolledNativeClient`: enrolls a native client from its pasted manifest (`admin:apps:write`).
+   */
+  nativeClients: '/api/native-clients',
+  /**
+   * DELETE → 204: revokes a native client, its consents, grants and tokens (`admin:apps:write`):
+   * every device it signed in signs in again, once it is enrolled again.
+   */
+  nativeClient: '/api/native-clients/:clientId',
   /** POST `EnrollmentRequest` → `EnrollmentReview`: what enrolling it would do (`admin:apps:write`). */
   enrollmentReviews: '/api/enrollment-reviews',
   /**
@@ -341,15 +351,27 @@ export const EnrollmentReviewSchema = z.object({
 
 export type EnrollmentReview = z.infer<typeof EnrollmentReviewSchema>;
 
-/** What the consent screen shows: an app asking an account for permissions. */
+/**
+ * What the consent screen shows: an app asking an account for permissions. A native client
+ * (`kind: 'native'`, an app installed on a device) has neither address nor icon.
+ */
 export const ConsentRequestSchema = z.object({
-  app: z.object({
-    id: AppIdSchema,
-    name: z.string(),
-    description: z.string().nullable(),
-    url: z.url(),
-    iconUrl: z.url(),
-  }),
+  app: z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('app'),
+      id: AppIdSchema,
+      name: z.string(),
+      description: z.string().nullable(),
+      url: z.url(),
+      iconUrl: z.url(),
+    }),
+    z.object({
+      kind: z.literal('native'),
+      id: AppIdSchema,
+      name: z.string(),
+      description: z.string().nullable(),
+    }),
+  ]),
   account: AccountSchema,
   /** Everything the app receives once allowed. */
   permissions: z.array(DelegablePermissionSchema),

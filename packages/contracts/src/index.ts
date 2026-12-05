@@ -289,6 +289,18 @@ export {
   UninstallQuerySchema,
 } from './marketplace.ts';
 export {
+  type EnrolledNativeClient,
+  type EnrolledNativeClientList,
+  EnrolledNativeClientListSchema,
+  EnrolledNativeClientSchema,
+  type NativeClientEnrollment,
+  NativeClientEnrollmentSchema,
+  type NativeClientManifest,
+  NativeClientManifestSchema,
+  NativeRedirectUriSchema,
+  OFFLINE_ACCESS_SCOPE,
+} from './native-clients.ts';
+export {
   ACCOUNT_CLAIM_NAMES,
   type AccountClaims,
   AccountClaimsSchema,
