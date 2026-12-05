@@ -3,7 +3,7 @@
 Ismou installs like one web app (one container, one port, one volume), and its administrators install applications from it in a click, as Nextcloud does. Applications that run elsewhere (another server, a container of their own, `pnpm dev`) enroll as before. Both kinds speak the same protocol: the marketplace only changes **who starts the server**.
 
 ```
- browser ─▶ TLS proxy (Caddy, Coolify…) ─▶ Ismou :4000 ─┬─▶ the core's pages and API
+ browser ─▶ TLS proxy (Caddy, Coolify…) ─▶ Ismou :8080 ─┬─▶ the core's pages and API
                                                           └─▶ /apps/<id>/… ─▶ the app's server (127.0.0.1:<port>)
  an app elsewhere ◀── the same protocol ──▶ the core
 ```
@@ -72,13 +72,13 @@ An app's URL is an origin, maybe followed by a base path (`normalizeAppUrl`, `ap
 
 ## Deploying
 
-The core's image (`ghcr.io/ismou-workspace/core`) is all there is: `PUBLIC_URL`, a volume on `/data` (its database, and the installed apps in `/data/apps`), port 4000 behind a TLS proxy.
+The core's image (`ghcr.io/ismou-workspace/core`) is all there is: `PUBLIC_URL`, a volume on `/data` (its database, and the installed apps in `/data/apps`), port 8080 behind a TLS proxy.
 
 ```sh
-docker run -d -p 4000:4000 -v ismou:/data -e PUBLIC_URL=https://ismou.example.com ghcr.io/ismou-workspace/core
+docker run -d -p 8080:8080 -v ismou:/data -e PUBLIC_URL=https://ismou.example.com ghcr.io/ismou-workspace/core
 ```
 
-`deploy/docker-compose.yml` does the same (`ISMOU_URL`), with an ONLYOFFICE Document Server for Office under the `office` profile; Office's address of it and its secret are then set in Office › Settings. On **Coolify** (Dokploy, Portainer…), deploy it as any one-container app: a domain on port 4000, a persistent volume on `/data`. Nothing else: no Docker socket, no wildcard DNS.
+`deploy/docker-compose.yml` does the same (`ISMOU_URL`), with an ONLYOFFICE Document Server for Office under the `office` profile; Office's address of it and its secret are then set in Office › Settings. On **Coolify** (Dokploy, Portainer…), deploy it as any one-container app: a domain on port 8080, a persistent volume on `/data`. Nothing else: no Docker socket, no wildcard DNS.
 
 Locally, each app's `pnpm dev` runs it as its own watched server, enrolled by address: the external way. The core's Vite server passes `/apps` on to the core API, so the marketplace works in development too: `pnpm build && pnpm package` in an app, serve its `dist/` over HTTP, and add that address as a repository.
 
