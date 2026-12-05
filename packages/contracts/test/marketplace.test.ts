@@ -5,6 +5,7 @@ import {
   installedAppUrl,
   repositoryFilesUrl,
   repositoryFileUrl,
+  supportsSubdomainApps,
 } from '../src/marketplace.ts';
 
 describe('repositoryFilesUrl', () => {
@@ -45,6 +46,23 @@ describe('installedAppUrl', () => {
     expect(installedAppUrl('https://ismou.example.com', 'drive')).toBe(
       'https://ismou.example.com/apps/drive',
     );
+  });
+
+  it('or on a subdomain of its host, port included', () => {
+    expect(installedAppUrl('https://ismou.example.com', 'drive', 'subdomain')).toBe(
+      'https://drive.ismou.example.com',
+    );
+    expect(installedAppUrl('http://localhost:4000', 'drive', 'subdomain')).toBe(
+      'http://drive.localhost:4000',
+    );
+  });
+});
+
+describe('supportsSubdomainApps', () => {
+  it('refuses IP addresses', () => {
+    expect(supportsSubdomainApps('https://ismou.example.com')).toBe(true);
+    expect(supportsSubdomainApps('http://127.0.0.1:4000')).toBe(false);
+    expect(supportsSubdomainApps('http://[::1]:4000')).toBe(false);
   });
 });
 

@@ -261,9 +261,18 @@ export {
   MAX_IMAGE_UPLOAD_BYTES,
 } from './images.ts';
 export {
+  type AddressingProbe,
+  AddressingProbeSchema,
+  APP_ADDRESSING_MODES,
   APP_BUNDLE_SERVER,
   APP_PACKAGE_FILE,
   APP_RUNTIME,
+  type AppAddressing,
+  type AppAddressingInput,
+  AppAddressingInputSchema,
+  type AppAddressingMode,
+  AppAddressingModeSchema,
+  AppAddressingSchema,
   type AppPackage,
   type AppPackageInput,
   AppPackageSchema,
@@ -289,6 +298,7 @@ export {
   repositoryFilesUrl,
   repositoryFileUrl,
   Sha256Schema,
+  supportsSubdomainApps,
   UninstallQuerySchema,
 } from './marketplace.ts';
 export {

@@ -28,10 +28,53 @@ export const APP_BUNDLE_SERVER = 'api/dist/server.mjs';
 /** Where the apps the core runs live, on its own host: `<core URL>/apps/<id>`. */
 export const INSTALLED_APPS_PATH = '/apps';
 
+/**
+ * How the core addresses the apps it runs: under a path of its own origin (`path`, the default:
+ * `https://ismou.example.com/apps/drive`), or each on a subdomain of its host (`subdomain`:
+ * `https://drive.ismou.example.com`), which needs a wildcard DNS record and certificate.
+ */
+export const APP_ADDRESSING_MODES = ['path', 'subdomain'] as const;
+
+export const AppAddressingModeSchema = z.enum(APP_ADDRESSING_MODES);
+
+export type AppAddressingMode = z.infer<typeof AppAddressingModeSchema>;
+
 /** The public URL of an app the core runs. */
-export function installedAppUrl(coreUrl: string, appId: string): string {
-  return `${new URL(coreUrl).origin}${INSTALLED_APPS_PATH}/${appId}`;
+export function installedAppUrl(
+  coreUrl: string,
+  appId: string,
+  mode: AppAddressingMode = 'path',
+): string {
+  const core = new URL(coreUrl);
+  return mode === 'subdomain'
+    ? `${core.protocol}//${appId}.${core.host}`
+    : `${core.origin}${INSTALLED_APPS_PATH}/${appId}`;
 }
+
+/** Whether apps can live on subdomains of the core's host: not of an IP address. */
+export function supportsSubdomainApps(coreUrl: string): boolean {
+  const { hostname } = new URL(coreUrl);
+  return !/^[\d.]+$/.test(hostname) && !hostname.startsWith('[');
+}
+
+/** How the core addresses the apps it runs, with an example of each mode. */
+export const AppAddressingSchema = z.object({
+  mode: AppAddressingModeSchema,
+  /** Where an app (`drive`) would live in each mode. */
+  examples: z.object({ path: z.string(), subdomain: z.string().nullable() }),
+});
+
+export type AppAddressing = z.infer<typeof AppAddressingSchema>;
+
+/** PUT of `MARKETPLACE_API_PATHS.addressing`. */
+export const AppAddressingInputSchema = z.object({ mode: AppAddressingModeSchema });
+
+export type AppAddressingInput = z.infer<typeof AppAddressingInputSchema>;
+
+/** What the core answers at `MARKETPLACE_API_PATHS.addressingProbe`, on any host reaching it. */
+export const AddressingProbeSchema = z.object({ probe: z.string() });
+
+export type AddressingProbe = z.infer<typeof AddressingProbeSchema>;
 
 /** A relative path of the repository, from the package file's folder. */
 const RepositoryPathSchema = z
@@ -198,4 +241,15 @@ export const MARKETPLACE_API_PATHS = {
    * one again; DELETE `?deleteData` → 204.
    */
   installation: '/api/marketplace/installations/:appId',
+  /**
+   * GET → `AppAddressing` (`admin:apps:read`); PUT `AppAddressingInput` → `AppAddressing`
+   * (`admin:apps:write`): the core checks that subdomains of its host reach it, then moves
+   * every app it runs to its new address.
+   */
+  addressing: '/api/marketplace/addressing',
+  /**
+   * GET → `AddressingProbe`, public: the core's proof that a request for a subdomain of its
+   * host reached it (DNS record, certificate and proxy in place).
+   */
+  addressingProbe: '/api/marketplace/addressing/probe',
 } as const;
