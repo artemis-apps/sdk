@@ -87,6 +87,12 @@ export const CORE_API_PATHS = {
   /** PUT `PermissionsUpdate` → `AccountWithPermissions` (`admin:accounts:write`). */
   accountPermissions: '/api/accounts/:accountId/permissions',
   /**
+   * GET `AvatarImageQuery` → `image/png`: an account's avatar, its photo or its generated face,
+   * `size` pixels wide (256 by default). Public, like uploaded avatars: for clients that draw no
+   * generated face themselves (the Android apps).
+   */
+  accountAvatarImage: '/api/accounts/:accountId/avatar.png',
+  /**
    * GET → `EnrolledAppList` (`admin:apps:read`); POST `EnrollmentRequest` → `EnrolledApp`:
    * enrolls the app of a pasted manifest (`admin:apps:write`).
    */

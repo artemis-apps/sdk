@@ -44,3 +44,18 @@ export function parseAvatarReference(
 export const AvatarRegenerationSchema = z.object({ seed: z.uuidv4() });
 
 export type AvatarRegeneration = z.infer<typeof AvatarRegenerationSchema>;
+
+/** The sizes of `accountAvatarImage`, in pixels. */
+export const AVATAR_IMAGE_SIZE = { min: 16, max: 512, default: 256 } as const;
+
+/** Query of `accountAvatarImage`. */
+export const AvatarImageQuerySchema = z.object({
+  size: z.coerce
+    .number()
+    .int()
+    .min(AVATAR_IMAGE_SIZE.min)
+    .max(AVATAR_IMAGE_SIZE.max)
+    .default(AVATAR_IMAGE_SIZE.default),
+});
+
+export type AvatarImageQuery = z.infer<typeof AvatarImageQuerySchema>;

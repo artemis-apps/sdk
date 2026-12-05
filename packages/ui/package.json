@@ -15,6 +15,7 @@
     "./vite/phosphor-icons": "./src/vite/phosphor-icons.plugin.ts",
     "./brand": "./src/brand/app-brands.ts",
     "./brand/kind-icons": "./src/brand/kind-icons.ts",
+    "./avatar": "./src/brand/generated-avatar.ts",
     "./favicons/core.svg": "./src/brand/favicons/core.svg",
     "./favicons/account.svg": "./src/brand/favicons/account.svg",
     "./favicons/contacts.svg": "./src/brand/favicons/contacts.svg",
@@ -104,6 +105,10 @@
       "./brand/kind-icons": {
         "types": "./dist/brand/kind-icons.d.ts",
         "default": "./dist/brand/kind-icons.js"
+      },
+      "./avatar": {
+        "types": "./dist/brand/generated-avatar.d.ts",
+        "default": "./dist/brand/generated-avatar.js"
       },
       "./favicons/core.svg": "./dist/brand/favicons/core.svg",
       "./favicons/account.svg": "./dist/brand/favicons/account.svg",

@@ -157,7 +157,10 @@ export {
   AccountWithPermissionsSchema,
 } from './entities/account.entity.ts';
 export {
+  AVATAR_IMAGE_SIZE,
   type Avatar,
+  type AvatarImageQuery,
+  AvatarImageQuerySchema,
   type AvatarReference,
   type AvatarRegeneration,
   AvatarRegenerationSchema,

@@ -1,21 +1,8 @@
 import BoringAvatar from 'boring-avatars';
+import { AVATAR_PALETTE } from '../brand/generated-avatar.ts';
 import { cn } from '../lib/cn.ts';
 
-/**
- * Avatar palette: the six colours of the platform palette in bright-but-soft mid tones, so
- * avatars stay on brand, friendly, and easy to tell apart. `beam` paints the face in one
- * colour on a background of another and draws the features in black or white by contrast,
- * so every pair stays readable.
- * Hex values, because boring-avatars computes contrasts from them.
- */
-export const AVATAR_PALETTE: readonly string[] = [
-  '#6f9cf2', // blue
-  '#5cc08a', // green
-  '#a88bf0', // violet
-  '#f5c84c', // yellow
-  '#f39a5b', // orange
-  '#ef7a7a', // red
-];
+export { AVATAR_PALETTE } from '../brand/generated-avatar.ts';
 
 export type EntityAvatarVariant =
   | 'marble'

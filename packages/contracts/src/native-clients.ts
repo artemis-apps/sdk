@@ -50,6 +50,8 @@ export const EnrolledNativeClientSchema = z.object({
   permissions: z.array(DelegablePermissionSchema),
   redirectUris: z.array(NativeRedirectUriSchema),
   enrolledAt: z.iso.datetime(),
+  /** Ismou's own apps (the Android apps), which every core enrolls: it can't be revoked. */
+  builtIn: z.boolean(),
 });
 
 export type EnrolledNativeClient = z.infer<typeof EnrolledNativeClientSchema>;

@@ -123,6 +123,8 @@ export const AppRepositorySchema = z.object({
   id: z.string(),
   url: z.string(),
   addedAt: z.iso.datetime(),
+  /** One of Ismou's own apps, which every core lists: it can't be removed. */
+  builtIn: z.boolean(),
   /** Its app, or why it could not be read (or can't run here). */
   listing: z.discriminatedUnion('status', [
     z.object({
