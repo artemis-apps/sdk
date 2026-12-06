@@ -17,7 +17,12 @@ export interface InlineFieldProps {
   label?: React.ReactNode;
   /** Shown, muted, when the value is empty. Also the input placeholder. */
   placeholder?: string;
-  type?: 'text' | 'email' | 'tel' | 'date';
+  type?: 'text' | 'email' | 'tel' | 'date' | 'url';
+  /**
+   * Several lines (a note): edited in a text area where Enter starts a new line, and
+   * Ctrl or Cmd + Enter (or leaving it) commits; shown whole, its line breaks kept.
+   */
+  multiline?: boolean;
   /** Error message under the field; marks the input invalid. */
   error?: React.ReactNode;
   disabled?: boolean;
@@ -62,6 +67,7 @@ function InlineFieldControl({
   label,
   placeholder,
   type = 'text',
+  multiline = false,
   error,
   disabled = false,
   readOnly = false,
@@ -147,7 +153,8 @@ function InlineFieldControl({
         {label && <span className="font-medium text-muted-foreground text-xs">{label}</span>}
         <span
           className={cn(
-            'flex h-8 items-center truncate text-sm',
+            'text-sm',
+            multiline ? 'whitespace-pre-wrap break-words py-1.5' : 'flex h-8 items-center truncate',
             !value && 'text-muted-foreground/70',
           )}
         >
@@ -175,39 +182,78 @@ function InlineFieldControl({
         ))}
       {editing ? (
         <div className="relative">
-          <input
-            id={inputId}
-            type={type}
-            value={draft}
-            placeholder={placeholder}
-            autoComplete={autoComplete}
-            // The field opens on an explicit request (click or focus), so focus follows it.
-            // biome-ignore lint/a11y/noAutofocus: focus moves into the editor the person opened.
-            autoFocus
-            readOnly={pending}
-            aria-busy={pending || undefined}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
-            onFocus={(event) => event.currentTarget.select()}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={() => void commit(false)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                void commit(true);
-              } else if (event.key === 'Escape') {
-                event.preventDefault();
-                cancel();
-              }
-            }}
-            className={cn(
-              '-mx-px h-8 w-full min-w-0 rounded-none border-0 border-input border-b bg-transparent px-px pr-6 text-sm outline-none transition-colors placeholder:text-muted-foreground/70',
-              'focus:border-ring',
-              'aria-invalid:border-danger',
-              pending && 'text-muted-foreground',
-            )}
-          />
-          {pending && <Spinner className="absolute top-1/2 right-0 size-3.5 -translate-y-1/2" />}
+          {multiline ? (
+            <textarea
+              id={inputId}
+              value={draft}
+              placeholder={placeholder}
+              rows={Math.max(3, draft.split('\n').length)}
+              // biome-ignore lint/a11y/noAutofocus: focus moves into the editor the person opened.
+              autoFocus
+              readOnly={pending}
+              aria-busy={pending || undefined}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={describedBy}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={() => void commit(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                  event.preventDefault();
+                  void commit(true);
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  cancel();
+                }
+              }}
+              className={cn(
+                '-mx-px block w-full min-w-0 resize-none rounded-none border-0 border-input border-b bg-transparent px-px py-1.5 pr-6 text-sm outline-none transition-colors placeholder:text-muted-foreground/70',
+                'focus:border-ring',
+                'aria-invalid:border-danger',
+                pending && 'text-muted-foreground',
+              )}
+            />
+          ) : (
+            <input
+              id={inputId}
+              type={type}
+              value={draft}
+              placeholder={placeholder}
+              autoComplete={autoComplete}
+              // The field opens on an explicit request (click or focus), so focus follows it.
+              // biome-ignore lint/a11y/noAutofocus: focus moves into the editor the person opened.
+              autoFocus
+              readOnly={pending}
+              aria-busy={pending || undefined}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={describedBy}
+              onFocus={(event) => event.currentTarget.select()}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={() => void commit(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  void commit(true);
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  cancel();
+                }
+              }}
+              className={cn(
+                '-mx-px h-8 w-full min-w-0 rounded-none border-0 border-input border-b bg-transparent px-px pr-6 text-sm outline-none transition-colors placeholder:text-muted-foreground/70',
+                'focus:border-ring',
+                'aria-invalid:border-danger',
+                pending && 'text-muted-foreground',
+              )}
+            />
+          )}
+          {pending && (
+            <Spinner
+              className={cn(
+                'absolute right-0 size-3.5',
+                multiline ? 'top-2' : 'top-1/2 -translate-y-1/2',
+              )}
+            />
+          )}
         </div>
       ) : (
         <button
@@ -228,13 +274,20 @@ function InlineFieldControl({
           }}
           onClick={startEditing}
           className={cn(
-            'group/inline-field -mx-px flex h-8 w-full min-w-0 items-center gap-2 border-transparent border-b px-px text-left text-sm outline-none transition-colors',
+            'group/inline-field -mx-px flex w-full min-w-0 gap-2 border-transparent border-b px-px text-left text-sm outline-none transition-colors',
+            multiline ? 'min-h-8 items-start py-1.5' : 'h-8 items-center',
             'enabled:cursor-text enabled:hover:border-input enabled:hover:border-dashed',
             'focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-60',
             error && 'border-danger',
           )}
         >
-          <span id={valueId} className={cn('truncate', !value && 'text-muted-foreground/70')}>
+          <span
+            id={valueId}
+            className={cn(
+              multiline ? 'whitespace-pre-wrap break-words' : 'truncate',
+              !value && 'text-muted-foreground/70',
+            )}
+          >
             {value || placeholder || '—'}
           </span>
           {!disabled && (

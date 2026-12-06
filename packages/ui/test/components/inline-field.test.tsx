@@ -39,6 +39,22 @@ describe('InlineField', () => {
     expect(onCommit).toHaveBeenCalledWith('ada@lovelace.dev');
   });
 
+  it('edits several lines when multiline: Enter breaks the line, Ctrl + Enter commits', async () => {
+    const onCommit = vi.fn();
+    render(<InlineField label="Note" multiline value="" onCommit={onCommit} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Note/ }));
+    const area = screen.getByRole('textbox', { name: 'Note' });
+    expect(area.tagName).toBe('TEXTAREA');
+    fireEvent.change(area, { target: { value: 'First line\nSecond line' } });
+    fireEvent.keyDown(area, { key: 'Enter' });
+    expect(onCommit).not.toHaveBeenCalled();
+    fireEvent.keyDown(area, { key: 'Enter', ctrlKey: true });
+
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
+    expect(onCommit).toHaveBeenCalledWith('First line\nSecond line');
+  });
+
   it('opens on keyboard focus', () => {
     render(<InlineField label="Email" value="ada@example.com" onCommit={() => {}} />);
 
